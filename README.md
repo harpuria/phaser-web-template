@@ -8,7 +8,7 @@ CrazyGames SDK v3(초기화·플레이 이벤트·광고·클라우드 저장)�
 
 ## 실행하기
 
-Node.js는 `.nvmrc`의 24.x를 권장한다(22.13.0 이상 또는 26.0.0 이상 지원).
+Node.js는 `.nvmrc`의 26.x(Active LTS)를 권장한다(22.13.0 이상, 24.x, 26.0.0 이상 지원).
 
 ```bash
 npm ci

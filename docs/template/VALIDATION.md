@@ -1,5 +1,20 @@
 # 검증 기록
 
+## 미배포 · 권장 Node 26 — 2026-12-02 · Linux x64 · Node 26.14.0
+
+| 검사                                                 | 결과                                                       |
+| ---------------------------------------------------- | ---------------------------------------------------------- |
+| `npm ci --engine-strict` + `npm run check` (26.14.0) | ESLint, Prettier, 단위 74개, TypeScript, 두 대상 빌드 통과 |
+| `npm ci --engine-strict` + `npm run check` (24.23.0) | 같은 항목 통과                                             |
+| `npm ci --engine-strict` + `npm run check` (22.23.5) | 같은 항목 통과                                             |
+| `npm run test:e2e` (Chromium desktop·Pixel 7, 26)    | 56개 통과, 14개 의도적 skip                                |
+| `E2E_PREVIEW=1 npm run test:e2e` (같은 구성)         | 56개 통과, 14개 의도적 skip                                |
+| `npm run test:e2e:standalone` (같은 구성)            | 2개 통과                                                   |
+
+- `@types/node` 26.6.11 적용 후 실행했습니다. lockfile은 Node 26.14.0(npm 11.21.3)으로 갱신했습니다.
+- 브라우저: 0.4.0 점검과 같이 커밋하지 않은 로컬 설정으로 미리 설치된 Chromium(build 1243)을 지정해 desktop·mobile project만 실행했습니다. **Firefox·WebKit project는 실행하지 않았습니다.**
+- 미검증: Node 22.13.0 정확한 버전(CI job이 검사), Firefox·WebKit E2E, `npm run test:sdk`, macOS, 원격 GitHub Actions.
+
 ## 0.4.0 · 점검 반영 — 2026-11-04 · Linux x64 · Node 22.23.4
 
 | 검사                                          | 결과                                                                                                     |
