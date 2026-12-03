@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 미배포 — 2026-12-02
+
+- 권장 Node를 26(Active LTS)으로 상향: `.nvmrc` 26, `@types/node` 26.6.11, Dependabot `@types/node` 제외 범위 `>=27`. CI는 `.nvmrc`(26)에서 전체 검사, Node 22.13.0·24에서 `npm run check`.
+- `npm audit` 10건(critical 1, moderate 9, 모두 개발 도구) 해소: ESLint 10.16.0, typescript-eslint 8.74.0으로 올려 `minimatch` 11.0.10·`cross-spawn` 7.1.2로 갱신.
+
 ## 미배포 — 2026-11-05
 
 - Dependabot이 `@types/node`를 `.nvmrc`의 Node major(24)보다 높은 버전으로 제안하지 않도록 제외 규칙 추가. 0.4.0 설정이 `@types/node` 26으로의 PR을 만든 누락을 수정.

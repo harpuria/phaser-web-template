@@ -21,7 +21,7 @@ updates:
       # 타입 선언의 major를 .nvmrc에 맞춘다.
       # .nvmrc를 올릴 때 이 범위도 함께 올린다(docs/DEPENDENCIES.md).
       - dependency-name: '@types/node'
-        versions: ['>=25']
+        versions: ['>=27']
   - package-ecosystem: github-actions
     directory: /
     schedule:
