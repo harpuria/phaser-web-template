@@ -6,12 +6,12 @@
 | -------------------- | -------------------- | -------------------------- | --------------------- |
 | Phaser               | 4.2.1                | MIT                        | 게임 런타임           |
 | TypeScript           | 6.0.3                | Apache-2.0                 | 정적 타입 검사        |
-| Vite                 | 8.3.5                | MIT                        | 개발 서버·번들        |
-| Vitest               | 5.1.0                | MIT                        | 단위 테스트           |
+| Vite                 | 8.4.0                | MIT                        | 개발 서버·번들        |
+| Vitest               | 5.1.2                | MIT                        | 단위 테스트           |
 | ESLint / @eslint/js  | 10.16.0 / 10.0.1     | MIT                        | 린트                  |
 | typescript-eslint    | 8.74.0               | MIT                        | TypeScript 린트       |
-| Prettier             | 3.9.10               | MIT                        | 포맷                  |
-| @playwright/test     | 1.64.1               | Apache-2.0                 | 브라우저 E2E 테스트   |
+| Prettier             | 3.10.1               | MIT                        | 포맷                  |
+| @playwright/test     | 1.65.1               | Apache-2.0                 | 브라우저 E2E 테스트   |
 | @types/node          | 26.6.11              | MIT                        | 도구 설정의 Node 타입 |
 | CrazyGames HTML5 SDK | v3 공식 CDN endpoint | CrazyGames Developer Terms | 플랫폼·광고·Data 저장 |
 
@@ -22,6 +22,13 @@
 - **SDK 확인 기록(2026-10-21)**: v3 endpoint 유지와 실행 버전 **3.8.0**을 확인했다([검증 기록](template/VALIDATION.md), [SDK 공식 문서](https://docs.crazygames.com/sdk/intro/), [Developer Terms](https://files.crazygames.com/documents/developer_terms_20250818.pdf)).
   - 당시 식별값(버전 고정·무결성 강제 아님): `Last-Modified` `2026-10-12T07:32:41Z`, SHA-256 `d4c44671cafbb694a0fd054078303242681bdf1b5908d6fb9f766d1de3f25911`
 - **Node.js와 CI**: 지원 범위는 `^22.13.0 || ^24.0.0 || >=26.0.0`, 권장 버전은 `.nvmrc`의 26(Active LTS)이다. CI는 `.nvmrc`(26)에서 `check`와 세 엔진 E2E를, Node 22.13.0과 24에서 `npm ci --engine-strict` 후 `npm run check`를 실행하며 `actions/checkout`·`setup-node`·`upload-artifact` 모두 v7을 사용한다.
+
+## 2026-12-06 갱신 — Dependabot dev-tools 그룹(#11)
+
+- Vite 8.3.5 → **8.4.0**, Vitest 5.1.0 → **5.1.2**, Prettier 3.9.10 → **3.10.1**, Playwright 1.64.1 → **1.65.1**. 모두 minor·patch다.
+- 전이 의존성은 rolldown 1.2.16 → 1.3.4, `@oxc-project/types` 0.156.0 → 0.160.0 등이 바뀐다.
+- Playwright 브라우저도 바뀌므로 새 환경에서는 `npx playwright install chromium firefox webkit`을 다시 실행한다.
+- 전체 `npm audit`은 0건이다. 문제가 생기면 위 이전 버전으로 되돌린다.
 
 ## 2026-12-02 갱신 — 권장 Node 26
 

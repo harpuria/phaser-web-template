@@ -1,5 +1,16 @@
 # 검증 기록
 
+## 미배포 · dev-tools 갱신(#11) — 2026-12-06 · GitHub Actions · Node 26
+
+| 검사                                            | 결과                                                                      |
+| ----------------------------------------------- | ------------------------------------------------------------------------- |
+| CI `check` (`.nvmrc` 26)                        | `npm run check`, 세 엔진 `test:e2e`, `E2E_PREVIEW=1`, standalone E2E 통과 |
+| CI `older-node` (22.13.0·24)                    | `npm ci --engine-strict` + `npm run check` 통과                           |
+| 로컬 `npm run check` (Linux x64 · Node 22.23.5) | 통과, 전체 `npm audit` 0건                                                |
+
+- Chromium·Firefox·WebKit E2E는 CI에서만 실행했다. 로컬 E2E는 실행하지 않았다.
+- 미검증: `npm run test:sdk`, macOS, 실기기.
+
 ## 미배포 · 권장 Node 26 — 2026-12-02 · Linux x64 · Node 26.14.0
 
 | 검사                                                 | 결과                                                       |
