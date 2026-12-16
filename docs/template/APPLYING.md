@@ -36,4 +36,10 @@ git clone --depth 1 https://github.com/harpuria/phaser-web-template my-game && r
   - 사용자 문구는 `src/game/strings.ts`로 옮기고 `PlatformContext.warning`의 `'platform-unavailable'` 코드 변경을 반영한다.
   - `npm run build`는 플랫폼 미지정 시 중단되므로 배포 스크립트가 `build:crazygames` 또는 `build:standalone`을 쓰는지 확인한다.
 
+- **2026-12-16 필수 보완 반영 시**:
+  - 게임 수치를 `data/tuning.csv`와 `src/game/data/index.ts`의 `tuningIds`로 옮기고 `app.data.tuning`으로 읽는다. `roundMs()`를 쓰고 있었다면 첫 인자로 판 길이(초)를 넘긴다.
+  - `pixelArt` 기본값이 true가 되었다. 고해상도 아트 게임은 `false`로 되돌린다. 픽셀 아트 게임은 `setScale`을 정수배로 맞춘다.
+  - 직접 만든 `PlatformAdapter`에 `entitlements()`를 추가한다(미지원이면 `{ status: 'unavailable' }`). `gameConfig.services.removeAdsProduct`를 추가한다.
+  - `src/style.css`의 body에 `user-select: none`을 추가한다.
+
 `docs/template/`는 템플릿 이력이다. 파생 게임의 기획·검증 기록은 `docs/game/`에 둔다.

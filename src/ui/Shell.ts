@@ -230,12 +230,12 @@ export class Shell {
       this.notify(t.notices.requesting);
       const result = await (type === 'reward'
         ? app.platform.rewarded()
-        : app.platform.purchase('demo-product'));
+        : app.removeAds.buy());
       const label =
         type === 'reward' ? t.notices.rewardLabel : t.notices.purchaseLabel;
       // 결과 코드(completed, unavailable 등)는 언어와 관계없이 그대로 표시한다.
       this.notify(
-        `${label}: ${result.status}${result.status === 'completed' && result.mock ? t.notices.mockNote : ''}`,
+        `${label}: ${result.status}${result.status === 'completed' && result.mock ? t.notices.mockNote : ''}${type === 'purchase' && app.removeAds.owned ? t.notices.adsRemovedNote : ''}`,
       );
     };
     this.on('reward', 'click', () => {

@@ -167,6 +167,7 @@ describe('CrazyGames advertisements', () => {
     expect(await platform.purchase('product')).toEqual({
       status: 'unavailable',
     });
+    expect(await platform.entitlements()).toEqual({ status: 'unavailable' });
     expect(platform.track('event')).toBe(false);
   });
   it.each([

@@ -28,6 +28,7 @@ function fixture() {
     },
     midgame: async () => ({ status: 'unavailable' }),
     purchase: async () => ({ status: 'unavailable' }),
+    entitlements: async () => ({ status: 'unavailable' }),
     track() {},
   };
   const storage = {

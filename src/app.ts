@@ -7,13 +7,23 @@ import { Store } from './core/store';
 import { progressSchema, type Progress } from './game/save';
 import { chooseRenderScale } from './core/renderScale';
 import { bindFullscreenOrientation } from './core/screen';
+import { loadGameData } from './game/data';
 import { Session } from './game/session';
 import { resolveStrings } from './game/strings';
 import type { PlatformContext } from './services/bootstrap';
+import {
+  purchasesSchema,
+  RemoveAds,
+  type Purchases,
+} from './services/removeAds';
 
 export class App {
   readonly save: Store<Progress>;
   readonly settings: Store<Settings>;
+  /** 구매 기록 캐시(진행 저장과 별도 키). 직접 쓰지 말고 `removeAds`를 거친다. */
+  readonly purchases: Store<Purchases>;
+  /** '광고 제거' 구매·복원·보유 상태. 보유 중이면 강제 광고(midgame)를 요청하지 않는다. */
+  readonly removeAds: RemoveAds;
   readonly platform;
   readonly storageKind;
   readonly platformWarning;
@@ -42,6 +52,7 @@ export class App {
     baseHeight: gameConfig.height,
     coarse: matchMedia('(pointer: coarse)').matches,
     max: gameConfig.maxRenderScale,
+    pixelArt: gameConfig.pixelArt,
   });
   /** 개발 서버에서 `?debug`: 물리 충돌 영역과 렌더 배율·FPS 표시. 배포 빌드에서는 항상 false. */
   readonly debug =
@@ -53,6 +64,11 @@ export class App {
   );
   readonly locale = this.strings.locale;
   readonly text = this.strings.text;
+  /**
+   * 게임 데이터(조정값 등, `src/game/data/`). 시작 시 한 번 읽고 검증하며, 잘못되면 생성이 실패해 시작 오류 안내가 뜬다.
+   * 장면은 숫자를 코드에 쓰지 않고 `app.data.tuning.<id>`로 읽는다.
+   */
+  readonly data = loadGameData();
   /** 게임이 정의한 진행 중 상태(점수, 화면 모드 등). 저장하지 않는다. */
   readonly session = new Session();
   game?: Phaser.Game;
@@ -81,6 +97,18 @@ export class App {
       `${gameConfig.storagePrefix}:settings`,
       settingsSchema(matchMedia('(prefers-reduced-motion: reduce)').matches),
     );
+    this.purchases = new Store(
+      context.storage,
+      `${gameConfig.storagePrefix}:purchases`,
+      purchasesSchema,
+    );
+    this.removeAds = new RemoveAds(
+      this.platform,
+      this.purchases,
+      gameConfig.services.removeAdsProduct,
+    );
+    this.removeAds.onChange = () => this.onState();
+    void this.removeAds.restore();
     this.platform.onAdState = (state) => {
       this.audio?.setExternalMute('advertisement', state === 'playing');
       this.pause.set('service', state !== 'idle');
@@ -144,6 +172,7 @@ export class App {
     if (this.fatalError) return;
     this.save.flush();
     this.settings.flush();
+    this.purchases.flush();
     this.onState();
   }
   get transitionMs() {

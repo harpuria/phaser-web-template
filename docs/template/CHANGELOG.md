@@ -1,5 +1,14 @@
 # 변경 기록
 
+## 미배포 — 2026-12-16
+
+첫 게임 전 필수 보완 4가지.
+
+- **게임 수치 분리**: `data/tuning.csv`(id·값·범위) + `config/tuning_overrides.json`, `src/core/csv.ts`·`tuning.ts`(파서·검증), `src/game/data/`(id 목록·로더, `app.data`). 없는·모르는·중복 id, 숫자 아님, 범위 밖, 모르는 덮어쓰기는 시작 실패. 데모의 판 길이·이동 속도·점수·별 위치 여백을 표로 옮김. `roundMs(roundSeconds, search)`로 인자 변경.
+- **픽셀 아트**: `pixelArt` 기본값 true. 픽셀 아트 모드는 렌더 배율을 정수로 고르고(상한도 정수 올림, 터치 1.5 → 2) 마지막 CSS 확대·축소는 부드러운 보간으로 되돌려 도트 크기를 고르게 함. 메뉴 플레이어 확대를 1.7배 → 2배로. `#game`에 `data-pixel-art` 추가.
+- **광고 제거 자리**: `PlatformAdapter.entitlements()`, `PlatformServices.adFree`(보유 시 midgame만 `unavailable`, 보상형 유지), `src/services/removeAds.ts`(`app.removeAds`: `buy`·`restore`·`owned`, 구매 기록 캐시 `:purchases`, Mock은 저장 안 함). `gameConfig.services.removeAdsProduct`. CrazyGames는 미연결(`unavailable`), 사전 조건·연결 지점은 CRAZYGAMES.md. 데모 구매 버튼은 광고 제거 구매로 변경.
+- **모바일 CSS**: body `user-select: none`(접두사 포함)과 `-webkit-touch-callout: none`. embed E2E에서 확인.
+
 ## 미배포 — 2026-12-02
 
 - 권장 Node를 26(Active LTS)으로 상향: `.nvmrc` 26, `@types/node` 26.6.11, Dependabot `@types/node` 제외 범위 `>=27`. CI는 `.nvmrc`(26)에서 전체 검사, Node 22.13.0·24에서 `npm run check`.

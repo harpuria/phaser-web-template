@@ -27,6 +27,8 @@ npm run dev
 | Boot → Preload → 시작 장면 흐름과 페이드 전환     | `src/scenes/`, `src/core/navigation.ts`                         |
 | 키보드·마우스·터치·게임패드 통합 이동 입력        | `src/core/input.ts`                                             |
 | 버전 관리·순차 migration·손상 데이터 보호 저장소  | `src/core/store.ts`, `src/game/save.ts`                         |
+| 게임 수치 표(CSV)·덮어쓰기·로드 시 검증           | `data/tuning.csv`, `config/`, `src/game/data/`                  |
+| 픽셀 아트 모드(정수 렌더 배율, 기본 켜짐)         | `src/config/game.ts`, `src/core/renderScale.ts`                 |
 | 음소거·전체/BGM/SFX 음량, 움직임 줄이기 설정      | `src/core/settings.ts`, `src/core/audio.ts`                     |
 | 중첩 일시정지(수동·설정창·탭 숨김)                | `src/core/pause.ts`                                             |
 | 반응형 화면(EXPAND 안전 영역), 전체화면·회전 안내 | `src/core/viewport.ts`, `src/core/screen.ts`, `src/ui/Shell.ts` |
@@ -34,11 +36,12 @@ npm run dev
 | 한·영 다국어 문구와 브라우저 언어 자동 선택       | `src/game/strings.ts`, `src/core/locale.ts`                     |
 | 오류 안내 화면(외부 스크립트 오류 제외)           | `src/core/errors.ts`, `src/ui/system.ts`                        |
 | 광고·결제·분석 Adapter와 개발용 Mock              | `src/services/platform.ts`                                      |
+| '광고 제거' 구매·복원 자리(중간 광고 차단)        | `src/services/removeAds.ts`                                     |
 | CrazyGames SDK v3(플레이 이벤트·광고·Data 저장)   | `src/services/crazygames.ts`, `src/services/bootstrap.ts`       |
 | 린트·포맷·타입 검사, 단위·E2E 테스트, CI          | `npm run check`, `npm run test:e2e`                             |
 
 - **CrazyGames 참고**: 기본 설정은 Basic Launch다. Full Launch 승인 후 광고를 켜고, 제출 시 **Progress Save에서 SDK Data 사용을 선택**한다([CrazyGames 안내](docs/CRAZYGAMES.md)).
-- **미포함**: 결제 연동, 로그인 UI, 리더보드, PWA/오프라인 모드(로컬 SDK 광고·Mock은 테스트용이며 실제 보상·결제가 아니다).
+- **미포함**: 실제 결제 연동(광고 제거 자리와 Mock만 있음, [연결 절차](docs/CRAZYGAMES.md#광고-제거-결제)), 로그인 UI, 리더보드, PWA/오프라인 모드(로컬 SDK 광고·Mock은 테스트용이며 실제 보상·결제가 아니다).
 
 ## 내 게임으로 바꾸기
 

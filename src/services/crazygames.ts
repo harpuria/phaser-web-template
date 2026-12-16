@@ -1,6 +1,10 @@
 import type { StoragePort } from '../core/store';
 import type { AdCallbacks, CrazyGamesSdk } from './crazygames-sdk';
-import type { PlatformAdapter, ServiceResult } from './platform';
+import type {
+  EntitlementResult,
+  PlatformAdapter,
+  ServiceResult,
+} from './platform';
 
 export class CrazyGamesAdapter implements PlatformAdapter {
   readonly environment: 'local' | 'crazygames';
@@ -125,7 +129,14 @@ export class CrazyGamesAdapter implements PlatformAdapter {
       }
     });
   }
+  /**
+   * CrazyGames 인앱 결제는 초대받은 게임의 로그인 사용자만 Xsolla로 쓸 수 있다. 연결 전까지 billing capability는
+   * false이고 두 메서드는 `unavailable`이다. 연결 절차와 사전 조건은 docs/CRAZYGAMES.md의 "광고 제거 결제"를 따른다.
+   */
   async purchase(): Promise<ServiceResult> {
+    return { status: 'unavailable' };
+  }
+  async entitlements(): Promise<EntitlementResult> {
     return { status: 'unavailable' };
   }
   track() {}

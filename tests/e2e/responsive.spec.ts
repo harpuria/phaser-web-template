@@ -18,7 +18,7 @@ for (const [name, width, height, touch] of viewports) {
     const context = await browser.newContext({
       viewport: { width, height },
       isMobile: touch,
-      // 휴대폰·태블릿은 고밀도 화면으로 렌더 배율(상한 1.5) 경로까지 검사한다.
+      // 휴대폰·태블릿은 고밀도 화면으로 렌더 배율 상한 경로까지 검사한다(상한 1.5, 픽셀 아트는 정수로 올림해 2).
       deviceScaleFactor: touch ? 3 : 1,
       hasTouch: touch,
     });
@@ -57,8 +57,11 @@ for (const [name, width, height, touch] of viewports) {
     const renderScale = Number(
       await page.locator('#game').getAttribute('data-render-scale'),
     );
+    const pixelArt =
+      (await page.locator('#game').getAttribute('data-pixel-art')) === 'true';
     expect(renderScale).toBeGreaterThanOrEqual(1);
-    expect(renderScale).toBeLessThanOrEqual(touch ? 1.5 : 2);
+    expect(renderScale).toBeLessThanOrEqual(touch && !pixelArt ? 1.5 : 2);
+    if (pixelArt) expect(Number.isInteger(renderScale)).toBe(true);
     expect(layout.cardInView).toBe(true);
     expect(layout.horizontalScroll).toBe(false);
     const portraitPhone = touch && width < 600 && height > width;

@@ -106,6 +106,7 @@ test('SDK initializes before Data, then reports loading, gameplay, pause, result
     'init',
     'get:phaser-web-template:save',
     'get:phaser-web-template:settings',
+    'get:phaser-web-template:purchases',
     'loadingStart',
     'loadingStop',
   ]);

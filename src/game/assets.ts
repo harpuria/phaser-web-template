@@ -11,7 +11,9 @@ export const assetKeys = {
 /**
  * Queue game-specific assets here. Paths stay relative to Vite's deployment base.
  * SVG는 렌더 배율(k)만큼 크게 래스터화하고, 장면에서 `setScale(1 / k)`로 원래 크기에 맞춘다.
- * PNG라면 k배(@2x 등) 원본을 준비해 같은 방식으로 쓴다.
+ * 픽셀 아트 PNG(`gameConfig.pixelArt: true`)는 원본 크기 그대로 불러와 `setScale(1)`(또는 2·3 같은 정수배)로 쓴다.
+ * 카메라 zoom k가 정수라 도트 한 칸이 k×k 화소로 고르게 그려진다. @2x 파일을 만들지 않는다.
+ * 고해상도 PNG(pixelArt: false)는 k배(@2x 등) 원본을 준비해 SVG와 같은 방식으로 쓴다.
  */
 export function queueAssets(load: Phaser.Loader.LoaderPlugin, k = 1) {
   load.setPath(`${import.meta.env.BASE_URL}assets/demo/`);

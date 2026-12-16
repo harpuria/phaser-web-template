@@ -40,6 +40,7 @@ export class SystemUi {
         `<div id="error-overlay" class="overlay" role="alert" hidden>${escape(text.errorTitle)}<span id="error-message"></span><button id="reload" class="primary" data-recovery>${escape(text.reload)}</button></div>`,
     );
     options.gameElement.dataset.renderScale = String(app.renderScale);
+    options.gameElement.dataset.pixelArt = String(gameConfig.pixelArt);
     const signal = this.controller.signal;
     this.element('reload').addEventListener('click', () => location.reload(), {
       signal,
