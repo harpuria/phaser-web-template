@@ -4,6 +4,7 @@ import type {
   CrazyGamesSdk,
   CrazyGamesSettings,
 } from '../../src/services/crazygames-sdk';
+import { quickRound, ui } from './ui';
 
 interface SdkProbe {
   sdkEvents: string[];
@@ -96,12 +97,12 @@ test('SDK initializes before Data, then reports loading, gameplay, pause, result
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await installSdk(page);
-  await page.goto('/?round=2');
-  await expect(page.locator('#mode-label')).toHaveText('MENU');
-  await expect(page.locator('#best')).toHaveText('12');
-  await expect(page.locator('#rounds')).toHaveText('3');
-  await expect(page.locator('#storage-kind')).toHaveText('CRAZYGAMES SAVE');
-  await expect(page.locator('#play')).toBeEnabled();
+  await page.goto(quickRound(2));
+  await expect(ui(page).mode).toHaveText('MENU');
+  await expect(ui(page).best).toHaveText('12');
+  await expect(ui(page).rounds).toHaveText('3');
+  await expect(ui(page).storageKind).toHaveText('CRAZYGAMES SAVE');
+  await expect(ui(page).play).toBeEnabled();
   expect(await events(page)).toEqual([
     'init',
     'get:phaser-web-template:save',
@@ -110,18 +111,18 @@ test('SDK initializes before Data, then reports loading, gameplay, pause, result
     'loadingStart',
     'loadingStop',
   ]);
-  await expect(page.locator('#reward')).toBeHidden();
-  await page.locator('#play').click();
-  await expect(page.locator('#mode-label')).toHaveText('PLAYING');
-  await page.locator('#pause').click();
-  await page.locator('#settings').click();
-  await page.locator('#settings-done').click();
-  await expect(page.locator('#pause-overlay')).toBeVisible();
-  await page.locator('#pause').click();
-  await expect(page.locator('#mode-label')).toHaveText('RESULT', {
+  await expect(ui(page).reward).toBeHidden();
+  await ui(page).play.click();
+  await expect(ui(page).mode).toHaveText('PLAYING');
+  await ui(page).pause.click();
+  await ui(page).settings.click();
+  await ui(page).settingsDone.click();
+  await expect(ui(page).pauseOverlay).toBeVisible();
+  await ui(page).pause.click();
+  await expect(ui(page).mode).toHaveText('RESULT', {
     timeout: 15_000,
   });
-  await expect(page.locator('#rounds')).toHaveText('4');
+  await expect(ui(page).rounds).toHaveText('4');
   const calls = await events(page);
   expect(calls.filter((event) => event.startsWith('gameplay'))).toEqual([
     'gameplayStart',
@@ -134,7 +135,7 @@ test('SDK initializes before Data, then reports loading, gameplay, pause, result
     await page.evaluate(() => localStorage.getItem('phaser-web-template:save')),
   ).toBeNull();
   await page.reload();
-  await expect(page.locator('#rounds')).toHaveText('4');
+  await expect(ui(page).rounds).toHaveText('4');
   expect(errors).toEqual([]);
 });
 
@@ -143,17 +144,17 @@ test('local demo ads block interaction, recover from failure, and keep demo comp
 }) => {
   await installSdk(page, 'local');
   await page.goto('/');
-  const request = page.locator('#reward');
+  const request = ui(page).reward;
   await request.click();
-  await expect(page.locator('#play')).toBeDisabled();
-  await expect(page.locator('#settings')).toBeDisabled();
+  await expect(ui(page).play).toBeDisabled();
+  await expect(ui(page).settings).toBeDisabled();
   await page.evaluate(() =>
     (window as unknown as SdkProbe).sdkAdCallbacks.adError({
       code: 'unfilled',
       message: '',
     }),
   );
-  await expect(page.locator('#notice')).toContainText('unavailable');
+  await expect(ui(page).notice).toContainText('unavailable');
   await expect(request).toBeEnabled();
   await request.click();
   await page.evaluate(() => {
@@ -162,18 +163,18 @@ test('local demo ads block interaction, recover from failure, and keep demo comp
     sdkAdCallbacks.adFinished();
     sdkAdCallbacks.adFinished();
   });
-  await expect(page.locator('#notice')).toContainText(/completed \(Mock/);
-  await expect(page.locator('#play')).toBeEnabled();
+  await expect(ui(page).notice).toContainText(/completed \(Mock/);
+  await expect(ui(page).play).toBeEnabled();
 });
 
 test('SDK cloud corruption remains protected through gameplay', async ({
   page,
 }) => {
   await installSdk(page, 'crazygames', true);
-  await page.goto('/?round=1');
-  await expect(page.locator('#storage-status')).toContainText('corrupt');
-  await page.locator('#play').click();
-  await expect(page.locator('#mode-label')).toHaveText('RESULT', {
+  await page.goto(quickRound(1));
+  await expect(ui(page).storageStatus).toContainText('corrupt');
+  await ui(page).play.click();
+  await expect(ui(page).mode).toHaveText('RESULT', {
     timeout: 15_000,
   });
   expect(await events(page)).not.toContain('set:phaser-web-template:save');
@@ -188,13 +189,13 @@ test('failed SDK loading leaves a playable session without overwriting local pro
   await page.addInitScript(() =>
     localStorage.setItem('phaser-web-template:save', 'original'),
   );
-  await page.goto('/?round=1');
-  await expect(page.locator('#storage-status')).toHaveAttribute(
+  await page.goto(quickRound(1));
+  await expect(ui(page).storageStatus).toHaveAttribute(
     'data-state',
     'platform-unavailable',
   );
-  await page.locator('#play').click();
-  await expect(page.locator('#mode-label')).toHaveText('RESULT', {
+  await ui(page).play.click();
+  await expect(ui(page).mode).toHaveText('RESULT', {
     timeout: 15_000,
   });
   expect(
@@ -207,9 +208,9 @@ for (const kind of ['exception', 'rejection'] as const) {
     page,
   }) => {
     await installSdk(page);
-    await page.goto('/?round=3');
-    await page.locator('#play').click();
-    await expect(page.locator('#mode-label')).toHaveText('PLAYING');
+    await page.goto(quickRound(3));
+    await ui(page).play.click();
+    await expect(ui(page).mode).toHaveText('PLAYING');
     await page.evaluate((failure) => {
       setTimeout(() => {
         if (failure === 'rejection')
@@ -217,9 +218,10 @@ for (const kind of ['exception', 'rejection'] as const) {
         else throw new Error('fatal review');
       });
     }, kind);
-    await expect(page.locator('#error-overlay')).toContainText('fatal review');
-    await expect(page.locator('#mode-label')).toHaveText('PAUSED');
-    for (const id of [
+    await expect(ui(page).errorOverlay).toContainText('fatal review');
+    await expect(ui(page).mode).toHaveText('PAUSED');
+    const controls = ui(page);
+    for (const key of [
       'play',
       'pause',
       'home',
@@ -227,23 +229,23 @@ for (const kind of ['exception', 'rejection'] as const) {
       'reward',
       'purchase',
       'fullscreen',
-    ]) {
-      await expect(page.locator('#' + id)).toBeDisabled();
+    ] as const) {
+      await expect(controls[key]).toBeDisabled();
     }
     await page.keyboard.press('Escape');
     await page.waitForTimeout(3_500);
-    await expect(page.locator('#mode-label')).toHaveText('PAUSED');
-    await expect(page.locator('#rounds')).toHaveText('3');
+    await expect(ui(page).mode).toHaveText('PAUSED');
+    await expect(ui(page).rounds).toHaveText('3');
     expect(
       (await events(page)).filter((event) => event.startsWith('gameplay')),
     ).toEqual(['gameplayStart', 'gameplayStop']);
     expect(
       (await events(page)).filter((event) => event.startsWith('set:')),
     ).toEqual([]);
-    await page.locator('#reload').click();
-    await expect(page.locator('#mode-label')).toHaveText('MENU');
-    await expect(page.locator('#error-overlay')).toBeHidden();
-    await expect(page.locator('#play')).toBeEnabled();
+    await ui(page).reload.click();
+    await expect(ui(page).mode).toHaveText('MENU');
+    await expect(ui(page).errorOverlay).toBeHidden();
+    await expect(ui(page).play).toBeEnabled();
   });
 }
 
@@ -252,17 +254,17 @@ test('a fatal error closes settings so recovery remains accessible', async ({
 }) => {
   await installSdk(page);
   await page.goto('/');
-  await page.locator('#play').click();
-  await page.locator('#settings').click();
-  await expect(page.locator('#settings-dialog')).toBeVisible();
+  await ui(page).play.click();
+  await ui(page).settings.click();
+  await expect(ui(page).settingsDialog).toBeVisible();
   await page.evaluate(() => {
     setTimeout(() => {
       throw new Error('fatal settings');
     });
   });
-  await expect(page.locator('#error-overlay')).toContainText('fatal settings');
-  await expect(page.locator('#settings-dialog')).not.toBeVisible();
-  await expect(page.locator('#mode-label')).toHaveText('PAUSED');
-  await page.locator('#reload').click();
-  await expect(page.locator('#mode-label')).toHaveText('MENU');
+  await expect(ui(page).errorOverlay).toContainText('fatal settings');
+  await expect(ui(page).settingsDialog).not.toBeVisible();
+  await expect(ui(page).mode).toHaveText('PAUSED');
+  await ui(page).reload.click();
+  await expect(ui(page).mode).toHaveText('MENU');
 });

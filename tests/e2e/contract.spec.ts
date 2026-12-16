@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { disableSdk } from './platform-fixtures';
-import { gameAssetPattern, storagePrefix, ui } from './ui';
+import { gameAssetPattern, quickRound, storagePrefix, ui } from './ui';
 
 // 템플릿 공통 계약: 저장 보호·재시도, asset 실패, 오류 정지, 전체화면 조작.
 // 데모를 교체해도 유지한다. 요소 위치가 바뀌면 ui.ts만 고친다.
@@ -73,7 +73,7 @@ test('a temporary save failure can be retried without losing the round', async (
   page,
 }) => {
   const u = ui(page);
-  await page.goto('/?round=1');
+  await page.goto(quickRound(1));
   await expect(u.play).toBeEnabled();
   await page.evaluate((saveKey) => {
     const write = Storage.prototype.setItem;
@@ -103,7 +103,7 @@ test('fullscreen keeps start, pause, restart, and menu controls usable', async (
   page,
 }) => {
   const u = ui(page);
-  await page.goto('/?round=3');
+  await page.goto(quickRound(3));
   await expect(u.play).toBeEnabled();
   test.skip(
     await u.fullscreen.isHidden(),
@@ -193,7 +193,7 @@ test('errors from other origins (ads, SDKs, extensions) do not stop the game', a
         Promise.reject(new Error('third-party rejection'));`,
     }),
   );
-  await page.goto('/?round=30');
+  await page.goto(quickRound(30));
   await u.play.click();
   await expect(u.mode).toHaveText('PLAYING');
   await page.evaluate(() => {

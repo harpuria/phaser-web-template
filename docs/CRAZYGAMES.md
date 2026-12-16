@@ -50,7 +50,7 @@ CrazyGames HTML5 SDK v3를 기본으로 초기화한다(`src/config/game.ts`의 
 `services.ads = false`로 모든 광고를 끌 수 있으며, `local` 데모 광고는 Basic 설정에서도 테스트할 수 있다.
 
 - `await app.platform.midgame()`은 판 종료·레벨 전환 같은 자연스러운 중단점에서 호출한다(메뉴·설정 버튼 금지).
-- 빈 광고·광고 차단·쿨다운·Basic Launch 제한 시 `unavailable`을 반환하고 게임을 계속 진행한다.
+- 광고를 쓸 수 없는 세션(Basic Launch·Kids 모드 등, SDK 오류 코드 `adsDisabled`, 예전 이름 `adsDisabledBasicLaunch`)·빈 광고·광고 차단·쿨다운이면 `unavailable`을 반환하고 게임을 계속 진행한다.
 - SDK 오류나 180초 콜백 시간 초과 시 `error`를 반환하며 보상을 지급하지 않는다. 중복 호출이나 늦은 콜백은 무시한다.
 - 보상형 광고는 보상 내용을 명시한 버튼을 사용자가 누른 뒤에만 요청한다. 보상 규칙은 `src/game/`에 둔다.
 
@@ -62,7 +62,7 @@ if (result.status === 'completed' && !result.mock) {
 ```
 
 - `adFinished` 콜백만 정상 완료로 본다. 로컬 데모 광고를 실제 보상으로 오인하지 않도록 반드시 `status === 'completed' && !result.mock`을 함께 확인한다.
-- 실제 CrazyGames에서는 데모용 광고·구매 버튼을 숨긴다. 결제(아래 자리만 있음)·자체 분석·배너·로그인 UI·리더보드는 지원하지 않는다.
+- 데모 Shell은 광고를 쓸 수 없는 환경(Basic Launch 등)에서만 보상형 광고 버튼을 숨긴다. Full Launch에서는 버튼이 보이므로, 제출 전에 내 게임에 맞는 보상 버튼으로 바꾸거나 지운다. 결제(아래 자리만 있음)·자체 분석·배너·로그인 UI·리더보드는 지원하지 않는다.
 
 ## 광고 제거 결제
 

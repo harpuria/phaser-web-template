@@ -33,7 +33,14 @@ async function start() {
     context.platform.destroy();
     return;
   }
-  const app = new App(context);
+  let app: App;
+  try {
+    app = new App(context);
+  } catch (error) {
+    // App이 만들어지지 않으면 teardown도 없으므로 SDK 연결을 여기서 정리한다.
+    context.platform.destroy();
+    throw error;
+  }
   const shell = new Shell(app);
   const stopWatchingErrors = watchUncaughtErrors((message) => {
     app.fail(message);
@@ -79,4 +86,11 @@ void start().catch((error: unknown) => {
   const root = document.getElementById('app')!;
   root.textContent = text.system.startupFailed;
   root.setAttribute('role', 'alert');
+  // 개발 서버에서는 원인(예: data/tuning.csv 검증 문제 목록)을 화면에도 보여 준다.
+  if (import.meta.env.DEV) {
+    const detail = document.createElement('pre');
+    detail.className = 'startup-error';
+    detail.textContent = error instanceof Error ? error.message : String(error);
+    root.append(detail);
+  }
 });

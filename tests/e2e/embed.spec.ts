@@ -2,7 +2,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { expect, test } from '@playwright/test';
 import { disableSdk } from './platform-fixtures';
-import { gameAssetPattern, ui } from './ui';
+import { gameAssetPattern, quickRound, ui } from './ui';
 
 // iframe 배포(CrazyGames, itch.io)에서는 게임 화면이 iframe 전체를 채우고 페이지 스크롤이 없어야 한다.
 // [name, width, height, touch]. 화면 크기를 여기서 정하므로 desktop 프로젝트에서만 실행한다.
@@ -23,7 +23,7 @@ test.beforeAll(async ({ baseURL }) => {
     response.setHeader('content-type', 'text/html; charset=utf-8');
     response.end(`<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
       <style>html,body{margin:0;height:100%}iframe{display:block;border:0;width:100%;height:100%}</style>
-      <iframe src="${baseURL}/?round=${round}" allow="fullscreen; autoplay"></iframe>`);
+      <iframe src="${baseURL}${quickRound(round)}" allow="fullscreen; autoplay"></iframe>`);
   });
   await new Promise<void>((resolve) => host.listen(0, '127.0.0.1', resolve));
   hostUrl = `http://localhost:${(host.address() as AddressInfo).port}/`;
@@ -133,7 +133,7 @@ test('an iframe with blocked browser storage can finish a round and change setti
   await page.goto(new URL('short-round', hostUrl).href);
   const frame = page.frameLocator('iframe');
   const u = ui(frame);
-  const summary = frame.locator('#compact-stats');
+  const summary = ui(frame).compactStats;
   await expect(summary).toBeVisible();
   await expect(summary).toHaveText('Saving unavailable');
   await u.settings.click();
@@ -159,11 +159,11 @@ test('a normal tab uses the same full-window layout without scrolling', async ({
 }) => {
   await disableSdk(page);
   const u = ui(page);
-  await page.goto('/?round=1');
+  await page.goto(quickRound(1));
   await u.play.click();
   await expect(u.mode).toHaveText('RESULT', { timeout: 20_000 });
   // Records live in the compact heading; the notice is a short toast.
-  await expect(page.locator('#compact-stats')).toContainText(/· 1\b/);
+  await expect(ui(page).compactStats).toContainText(/· 1\b/);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollHeight <= innerHeight + 1,
@@ -187,7 +187,7 @@ test('a same-site iframe restores saved rounds and settings after reload', async
   await u.play.click();
   await expect(u.mode).toHaveText('RESULT', { timeout: 20_000 });
   await page.reload();
-  await expect(frame.locator('#compact-stats')).toContainText(/· 1\b/);
+  await expect(ui(frame).compactStats).toContainText(/· 1\b/);
   await u.settings.click();
   await expect(u.muted).toBeChecked();
 });

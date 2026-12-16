@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { crazyGamesSdkUrl } from '../../src/services/crazygames-sdk';
+import { quickRound, ui } from '../e2e/ui';
 
 interface SmokeProbe {
   gains: GainNode[];
@@ -75,7 +76,7 @@ test('official SDK initializes, preserves mute, completes local ads, and restore
     });
     const [response] = await Promise.all([
       page.waitForResponse((response) => response.url() === crazyGamesSdkUrl),
-      page.goto('/?round=2&muteAudio=true'),
+      page.goto(`${quickRound(2)}&muteAudio=true`),
     ]);
     const body = await response.body();
     const headers = await response.allHeaders();
@@ -87,7 +88,7 @@ test('official SDK initializes, preserves mute, completes local ads, and restore
       etag: headers.etag,
     };
     expect(response.ok()).toBe(true);
-    await expect(page.locator('#storage-kind')).toHaveText('SDK LOCAL SAVE', {
+    await expect(ui(page).storageKind).toHaveText('SDK LOCAL SAVE', {
       timeout: 20_000,
     });
     expect(await page.evaluate(() => window.CrazyGames?.SDK.environment)).toBe(
@@ -101,14 +102,14 @@ test('official SDK initializes, preserves mute, completes local ads, and restore
     const muteGain = () =>
       page.evaluate(() => window.sdkSmoke!.gains[0]?.gain.value);
     expect(await muteGain()).toBe(0);
-    await page.locator('#settings').click();
-    await page.locator('#muted').check();
-    await page.locator('#muted').uncheck();
+    await ui(page).settings.click();
+    await ui(page).muted.check();
+    await ui(page).muted.uncheck();
     expect(
       await page.evaluate(() => window.CrazyGames!.SDK.game.settings.muteAudio),
     ).toBe(true);
     expect(await muteGain()).toBe(0);
-    await page.locator('#settings-done').click();
+    await ui(page).settingsDone.click();
     expect(await muteGain()).toBe(0);
     checked('SDK mute retains priority after user settings and dialog close');
 
@@ -132,19 +133,19 @@ test('official SDK initializes, preserves mute, completes local ads, and restore
           },
         });
     });
-    await page.locator('#reward').click();
-    await expect(page.locator('#play')).toBeDisabled();
-    await expect(page.locator('#notice')).toContainText('completed (Mock', {
+    await ui(page).reward.click();
+    await expect(ui(page).play).toBeDisabled();
+    await expect(ui(page).notice).toContainText('completed (Mock', {
       timeout: 30_000,
     });
-    await expect(page.locator('#play')).toBeEnabled();
+    await expect(ui(page).play).toBeEnabled();
     checked('rewarded local ad completes as mock and releases controls');
 
-    await page.locator('#play').click();
-    await expect(page.locator('#mode-label')).toHaveText('RESULT', {
+    await ui(page).play.click();
+    await expect(ui(page).mode).toHaveText('RESULT', {
       timeout: 30_000,
     });
-    await expect(page.locator('#play')).toBeEnabled();
+    await expect(ui(page).play).toBeEnabled();
     const probe = await page.evaluate(() => ({
       ads: window.sdkSmoke!.ads,
     }));
@@ -167,8 +168,8 @@ test('official SDK initializes, preserves mute, completes local ads, and restore
       data: { best: 0, rounds: 1 },
     });
     await page.reload();
-    await expect(page.locator('#rounds')).toHaveText('1', { timeout: 20_000 });
-    await expect(page.locator('#storage-kind')).toHaveText('SDK LOCAL SAVE');
+    await expect(ui(page).rounds).toHaveText('1', { timeout: 20_000 });
+    await expect(ui(page).storageKind).toHaveText('SDK LOCAL SAVE');
     checked('SDK Data progress survives reload');
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);

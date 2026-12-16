@@ -4,39 +4,12 @@
 
 ## 파일 안내
 
-```text
-src/main.ts               Phaser 설정, 장면 등록, 오류 감시, HMR 정리
-src/app.ts                저장·설정·오디오·일시정지·서비스 수명 소유
-src/config/game.ts        이름, 버전(package.json), 언어, 배치, 저장 키 접두사, 해상도, 시작/일시정지 장면, 기능 스위치
-src/config/platform.ts    배포 대상 검증(Vite 설정과 game 설정 공유)
-data/tuning.csv           게임 수치 표(id,value,min,max,unit,notes). 기획 CSV를 복사해 두는 자리
-config/tuning_overrides.json  표 값 위에 덮어쓰는 빠른 수치 조정({"id": 값})
-src/core/                 게임과 무관한 공통 모듈
-  store.ts settings.ts      버전 있는 저장소, 설정 schema
-  audio.ts pause.ts         음량 적용, 이유별 중첩 일시정지
-  input.ts navigation.ts    이동 입력 통합, 장면 전환
-  screen.ts viewport.ts     전체화면·방향 고정, EXPAND 안전 영역 카메라·zoom
-  renderScale.ts            고해상도 렌더 배율 계산(Phaser 없는 순수 함수, 픽셀 아트는 정수)
-  csv.ts tuning.ts          CSV 파서, 조정값 표 검증(id·숫자·범위·덮어쓰기)
-  locale.ts                 브라우저 언어 선택(순수 함수)
-  errors.ts                 예기치 않은 오류 감시(다른 origin 오류 제외)
-src/services/platform.ts  광고·결제·보유 조회·분석 계약, capability gate, 광고 제거 시 midgame 차단, Mock, unavailable
-src/services/removeAds.ts '광고 제거' 구매·복원·보유 상태와 구매 기록 캐시 schema
-src/services/bootstrap.ts SDK 초기화와 저장소 선택(App 생성 전 완료)
-src/services/crazygames*  CrazyGames v3 타입·로더·Adapter
-src/scenes/               공통 Boot / Preload 장면
-src/game/                 게임 전용: 장면, 저장 schema, 진행 상태(session), asset 목록, 문구(strings)
-  data/index.ts             조정값 id 목록과 로더(`app.data`)
-src/ui/system.ts          HTML 공통 계약: 오류·광고 중 조작 차단, 일시정지·회전·오류 안내(유지)
-src/ui/Shell.ts           예제 HTML 버튼 줄·설정 창·보상형 광고·광고 제거(교체 대상)
-tests/unit/               공통 경계 단위 테스트
-tests/e2e/                contract·crazygames·embed·demo·responsive(요소 ID는 ui.ts)
-```
+파일별 역할은 [코드 지도](CODE_MAP.md)에 있다.
 
 - **의존 방향**: `game/`, `ui/` → `core/`, `services/`. `core/`·`services/`는 `game/`이나 데모 asset 키에 의존하지 않는다.
 - **조립 경계**: `App`은 `game/`의 schema·`Session`·게임 데이터(`app.data`)만 조립하며, 점수·보상 규칙은 `game/`에 둔다. 게임 코드는 외부 SDK 대신 `app.platform`·`app.removeAds`를 거친다.
 - **데이터 흐름**: `data/tuning.csv` + `config/tuning_overrides.json` → `src/game/data/` 로더(검증) → `app.data.tuning` → 장면·규칙. 장면은 게임 수치를 숫자로 쓰지 않는다(화면 배치 px는 예외).
-- **자동 검증**: ESLint가 `core/`·`services/` → `game/` 방향의 모든 import(정적·동적·타입·re-export)를 차단한다. 필요한 데이터와 콜백은 `app.ts`에서 주입한다.
+- **자동 검증**: ESLint가 `core/`·`services/` → `game/` 방향의 모든 import(정적·동적·타입·re-export)를 차단한다. 경로에 `game` 조각이 있으면 모두 막으므로 `config/game`도 import할 수 없다(게임 설정도 `app.ts`에서 값으로 넘긴다). 필요한 데이터와 콜백은 `app.ts`에서 주입한다.
 
 ## 용어
 
@@ -94,7 +67,7 @@ tests/e2e/                contract·crazygames·embed·demo·responsive(요소 I
 ## 오디오, 입력, 화면
 
 - **오디오**: `AudioService`는 `master`/`mute`를 sound manager에, `music`/`sfx` 음량을 각 sound에 적용한다. BGM은 사용자 상호작용 후 시작하고 일시정지 중 멈추며 설정 변경을 즉시 반영한다.
-- **입력**: Phaser world 좌표를 쓰며 캔버스(`#game`)에만 `touch-action: none`을 적용한다. 키보드 이벤트도 `#game`에서만 받는다.
+- **입력**: Phaser world 좌표를 쓰며 캔버스(`#game`)에만 `touch-action: none`을 적용한다. Phaser 키보드 이벤트도 `#game`에서만 받는다. 예외로 Esc 일시정지는 `Shell`이 문서 전체에서 받는다(입력 칸에 글자를 칠 때는 무시).
 - **뷰포트와 렌더 배율**: `Scale.EXPAND`와 안전 영역(`width`×`height`)을 사용한다. `centerSafeArea`가 카메라를 `App.renderScale`(`k`, 시작 시 1회 결정)로 zoom하고 리사이즈마다 중앙 정렬한다. 벡터·고해상도 텍스처는 `k`배로 준비해 `1/k`로 줄여 쓴다.
 - **픽셀 아트**: `gameConfig.pixelArt`(기본 true)면 Phaser `pixelArt`(nearest 텍스처, 정수 좌표)를 켜고 `k`를 정수로 고른다. 그래서 도트 한 칸이 캔버스 `k`×`k` 화소로 고르게 그려진다. 캔버스를 화면 크기에 맞추는 마지막 CSS 확대·축소는 `BootScene`이 부드러운 보간으로 되돌려, 화면 비율이 정수가 아니어도 도트 크기가 들쭉날쭉하지 않다. 픽셀 아트 PNG는 원본 크기 그대로 `setScale(1)`이나 정수배로 쓴다.
 - **전체화면과 방향 고정**: 대상은 캔버스·오버레이·버튼 줄을 포함한 `#stage`다. `bindFullscreenOrientation`이 진입 시 방향 고정을 요청하고 종료(버튼·Esc·뒤로 가기) 시 해제한다. 전체화면 버튼은 `document.fullscreenEnabled`일 때만 보인다.

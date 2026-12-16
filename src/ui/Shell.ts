@@ -140,9 +140,10 @@ export class Shell {
             input.type === 'checkbox' ? input.checked : Number(input.value),
         }));
         app.applySettings();
-        app.settings.flush();
         this.render();
       });
+      // 슬라이더는 끄는 동안 input이 계속 오므로 값이 정해질 때(change)만 저장한다.
+      this.on(key, 'change', () => app.settings.flush());
     }
     this.on('retry-save', 'click', () => {
       app.flush();

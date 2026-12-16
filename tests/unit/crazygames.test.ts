@@ -174,6 +174,7 @@ describe('CrazyGames advertisements', () => {
     'unfilled',
     'adblock',
     'adCooldown',
+    'adsDisabled',
     'adsDisabledBasicLaunch',
     'other',
   ])('recovers from %s without granting a reward', async (code) => {
