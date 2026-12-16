@@ -20,13 +20,18 @@ export const gameConfig = {
   width: 960,
   height: 540,
   background: '#101827',
-  /** 픽셀아트 게임은 true: 텍스처 보간을 끄고 좌표를 정수로 맞춘다. */
-  pixelArt: false,
+  /**
+   * 픽셀 아트 모드(스튜디오 기본). true면 텍스처를 nearest로 그리고 좌표를 정수로 맞추며,
+   * 렌더 배율을 정수(1·2·3)로만 골라 도트 크기가 고르게 보인다. PNG는 원본 크기 그대로 쓴다(`setScale(1)`).
+   * 고해상도 일러스트·벡터 게임은 false로 바꾼다(소수 배율 허용, 텍스처 보간).
+   */
+  pixelArt: true,
   /** 전체화면에서 시도할 방향 고정. 지원하지 않는 브라우저는 안내만 표시한다. */
   orientation: 'landscape' as 'landscape' | 'portrait',
   /**
    * 고해상도 화면에서 선명하게 그리기 위한 렌더 배율 상한. 2면 GPU가 칠하는 화소가 최대 4배.
    * 저가 휴대폰에서 프레임이 떨어지면 mobile 값을 낮춘다(1이면 기본 해상도 그대로).
+   * pixelArt가 true면 상한을 정수로 올려 쓴다(1.5 → 2).
    */
   maxRenderScale: { desktop: 2, mobile: 1.5 },
   startScene: 'Menu',
@@ -38,6 +43,8 @@ export const gameConfig = {
     mock: true,
     ads: true,
     billing: true,
+    /** '광고 제거' 상품 id. 실제 결제를 연결하면 플랫폼(예: Xsolla)에 등록한 SKU로 바꾼다. */
+    removeAdsProduct: 'remove_ads',
     analytics: true,
     crazyGames: {
       enabled: platform === 'crazygames',
