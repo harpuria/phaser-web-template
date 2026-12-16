@@ -77,10 +77,13 @@ for (const [name, width, height, touch] of frames) {
         pageChrome: ['.header', '.intro', '.sidebar', '.toolbox', 'footer']
           .map((selector) => document.querySelector(selector))
           .filter(Boolean).length,
+        // CrazyGames 모바일 요건: 길게 누르기·두 번 탭으로 텍스트가 선택되지 않는다.
+        userSelect: getComputedStyle(document.body).userSelect,
       };
     });
     expect(layout.scroll).toBe(false);
     expect(layout.pageChrome).toBe(0);
+    expect(layout.userSelect).toBe('none');
     expect(layout.controls).toBe(true);
     // Toolbar and heading take the rest; the game uses most of the frame.
     expect(layout.canvasArea).toBeGreaterThan(0.6);

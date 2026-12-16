@@ -16,6 +16,14 @@
 }
 body {
   margin: 0;
+  /* CrazyGames 모바일 요건: 태블릿에서 두 번 탭·길게 누르기로 돋보기나 전체 선택·컨텍스트 메뉴가 뜨지 않게 한다.
+     https://docs.crazygames.com/requirements/technical/ */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  /* iOS Safari의 길게 누르기 메뉴(링크·이미지 미리보기)도 막는다. */
+  -webkit-touch-callout: none;
 }
 button,
 input,
