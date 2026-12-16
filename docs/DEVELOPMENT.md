@@ -4,26 +4,43 @@
 
 별 모으기 예제는 사용법 데모다. 아래 순서대로 작업하면 공통 기능을 유지한 채 내 게임으로 교체할 수 있다.
 
-| 순서 | 파일                                        | 할 일                                                                                                                                                                   |
-| ---- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0    | `docs/game/README.md`                       | 게임 개요·조작·저장 항목·배포 대상과 템플릿 출처(버전·commit)를 기록한다                                                                                                |
-| 1    | `src/config/game.ts`                        | `title`, `storagePrefix`, 해상도, `pixelArt`, `orientation`, `maxRenderScale`, `startScene`, `pausableScenes`, `locale`, `layout`, `services.removeAdsProduct`를 맞춘다 |
-| 2    | `package.json`, `index.html`                | 패키지 이름·`version`(게임 버전으로 사용), `<title>`·`description`·`theme-color`, `public/favicon.svg`를 수정한다                                                       |
-| 3    | `src/game/assets.ts`                        | `assetKeys`·`queueAssets`를 내 게임 asset으로 교체하고 `public/assets/demo/`를 삭제한다                                                                                 |
-| 4    | `src/game/save.ts`                          | 저장 schema를 정의한다(새 게임이면 `version: 1`부터 시작)                                                                                                               |
-| 5    | `src/game/session.ts`                       | 저장하지 않는 진행 상태(`Mode`, 점수 등)를 정의한다                                                                                                                     |
-| 5-1  | `data/tuning.csv`, `src/game/data/index.ts` | 데모 수치 행을 지우고 내 게임 수치를 행으로 넣은 뒤 `tuningIds`를 맞춘다(아래 [게임 수치](#게임-수치)). `config/tuning_overrides.json`은 `{}`로 비운다                  |
-| 6    | `src/game/strings.ts`                       | 지원 언어의 게임·UI 문구를 채우고 쓰지 않는 언어는 `locales`에서 뺀다                                                                                                   |
-| 7    | `src/game/scenes.ts`                        | 내 게임 장면으로 교체한다(장면별 파일 분리 가능)                                                                                                                        |
-| 8    | `src/main.ts`                               | `scene` 목록에 내 장면을 등록한다(`Boot`, `Preload`는 맨 앞 유지)                                                                                                       |
-| 9    | `src/ui/Shell.ts`                           | HTML 메뉴·HUD를 교체하거나 삭제한다(아래 참고). `src/ui/system.ts`는 유지한다                                                                                           |
-| 10   | `tests/e2e/`                                | `demo.spec.ts`와 `ui.ts`(ID·asset 경로·저장 키)를 새 게임에 맞추고 `contract`·`crazygames`·`embed` 테스트는 유지한다                                                    |
+| 순서 | 파일                                        | 할 일                                                                                                                                                         |
+| ---- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | `docs/game/README.md`                       | 게임 개요·조작·저장 항목·배포 대상과 템플릿 출처(버전·commit)를 기록한다                                                                                      |
+| 1    | `src/config/game.ts`                        | `title`, `storagePrefix`, 해상도, `pixelArt`, `orientation`, `maxRenderScale`, `startScene`, `pausableScenes`, `locale`, `services.removeAdsProduct`를 맞춘다 |
+| 2    | `package.json`, `index.html`                | 패키지 이름·`version`(게임 버전으로 사용), `<title>`·`description`·`theme-color`, `public/favicon.svg`를 수정한다                                             |
+| 3    | `src/game/assets.ts`                        | `assetKeys`·`queueAssets`를 내 게임 asset으로 교체하고 `public/assets/demo/`를 삭제한다                                                                       |
+| 4    | `src/game/save.ts`                          | 저장 schema를 정의한다(새 게임이면 `version: 1`부터 시작)                                                                                                     |
+| 5    | `src/game/session.ts`                       | 저장하지 않는 진행 상태(`Mode`, 점수 등)를 정의한다                                                                                                           |
+| 5-1  | `data/tuning.csv`, `src/game/data/index.ts` | 데모 수치 행을 지우고 내 게임 수치를 행으로 넣은 뒤 `tuningIds`를 맞춘다(아래 [게임 수치](#게임-수치)). `config/tuning_overrides.json`은 `{}`로 비운다        |
+| 6    | `src/game/strings.ts`                       | 지원 언어의 게임·UI 문구를 채우고 쓰지 않는 언어는 `locales`에서 뺀다                                                                                         |
+| 7    | `src/game/scenes.ts`                        | 내 게임 장면으로 교체한다(장면별 파일 분리 가능)                                                                                                              |
+| 8    | `src/main.ts`                               | `scene` 목록에 내 장면을 등록한다(`Boot`, `Preload`는 맨 앞 유지)                                                                                             |
+| 9    | `src/ui/Shell.ts`                           | HTML 메뉴·HUD를 교체하거나 삭제한다(아래 참고). `src/ui/system.ts`는 유지한다                                                                                 |
+| 10   | `tests/e2e/`                                | `demo.spec.ts`와 `ui.ts`(ID·asset 경로·저장 키)를 새 게임에 맞추고 `contract`·`crazygames`·`embed` 테스트는 유지한다                                          |
 
 **Shell을 교체·삭제할 때**:
 
 - `<div id="game">`과 크기를 가진 부모 요소를 만들고, 전체화면을 쓰면 `main.ts`의 `fullscreenTarget`(기본 `'stage'`)을 그 부모 ID에 맞춘다.
 - 캔버스 컨테이너에 `SystemUi`를 연결하고 `app.onState`에서 `system.render()`를 호출한다. 조작 버튼에 `data-game-control`을 붙이면 조작 차단과 오류·일시정지·회전 안내가 그대로 동작한다([구조와 계약](ARCHITECTURE.md#html-ui-계약)).
-- iframe 전용 배포(CrazyGames 등)라면 `gameConfig.layout`을 `'embed'`로 고정하고 `page` 배치를 제거해도 된다.
+- 보상형 광고·광고 제거 예시를 쓰지 않으면 해당 버튼과 `reward_bonus_seconds` 행, `session.bonusSeconds`를 함께 지운다.
+
+### 새 게임 시작 시 지우거나 교체할 데모 파일
+
+데모는 아래 파일에만 있다. 새 게임을 시작하면 이 목록만 정리하고, 목록에 없는 공통 기반(`src/core/`, `src/services/`, `src/scenes/`, `src/ui/system.ts`, `src/app.ts`, `src/main.ts`의 구성, `tests/unit/`·`tests/e2e/`의 계약 검사)은 그대로 둔다.
+
+| 파일                                                      | 데모가 보여 주는 것                                                  | 새 게임에서                                        |
+| --------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------- |
+| `public/assets/demo/`, `src/game/assets.ts`               | 이미지·효과음·배경음 불러오기                                        | 폴더를 지우고 내 asset으로 교체                    |
+| `src/game/scenes.ts`                                      | 시작 화면(`MenuScene`), 게임 화면(`GameScene`), 결과 화면, 중간 광고 | 내 장면으로 교체(장면별 파일로 나눠도 됨)          |
+| `src/game/session.ts`                                     | 저장하지 않는 진행 상태(점수, 보상 보너스)                           | 내 게임 상태로 교체                                |
+| `src/game/save.ts`                                        | 최고 점수·판 수 저장과 migration                                     | 내 저장 항목으로 교체(`version: 1`부터)            |
+| `data/tuning.csv`, `src/game/data/index.ts`               | 판 길이·속도·점수·보상 보너스 수치                                   | 데모 행을 지우고 내 수치로 교체                    |
+| `src/game/strings.ts`                                     | 게임·UI 문구(한국어·영어)                                            | 내 문구로 교체(`system` 그룹은 유지)               |
+| `src/ui/Shell.ts`, `src/style.css`                        | HTML 버튼 줄·설정 창, 보상형 광고·광고 제거 버튼                     | 내 UI로 교체하거나 그대로 다듬어 사용              |
+| `tests/e2e/demo.spec.ts`, `tests/e2e/ui.ts`               | 예제 흐름 검사, 요소 ID·asset 경로·저장 키                           | 내 게임 흐름으로 교체, `ui.ts`의 ID를 새 UI에 맞춤 |
+| `tests/unit/` 중 데모 수치·문구를 쓰는 검사               | `presentation.test.ts`의 데모 함수·문구 검사                         | 내 게임 값으로 수정                                |
+| `docs/game/README.md`, `index.html`, `public/favicon.svg` | 게임 개요, 페이지 제목·아이콘                                        | 내 게임 정보로 교체                                |
 
 ## 새 장면 만들기
 
@@ -175,30 +192,18 @@ Phaser `Scale.EXPAND` 모드를 쓴다. `gameConfig`의 `width`×`height`(기본
 - 장면 `create()`에서 `centerSafeArea(this, gameConfig.width, gameConfig.height)`를 호출하면 안전 영역이 중앙에 온다(예제는 `background()` 내부 호출).
 - 점수·버튼·플레이 영역 등 필수 요소는 안전 영역 좌표(`0..width`, `0..height`) 안에 두고, 배경과 반투명 오버레이는 바깥까지 넉넉히 그린다(예제 결과 화면은 3배 크기).
 
-HTML 레이아웃(`Shell`, `src/style.css`) 전환 기준:
+HTML 레이아웃(`Shell`, `src/style.css`)은 하나다. 단독 탭과 iframe(CrazyGames, itch.io) 모두 게임 카드(제목 줄 + 캔버스 + 버튼 줄)가 창 전체를 채우고 문서가 스크롤되지 않는다.
 
-| 화면 조건                               | 레이아웃                                                                 |
-| --------------------------------------- | ------------------------------------------------------------------------ |
-| 폭 1025px 이상                          | 게임 화면 + 오른쪽 사이드바                                              |
-| 폭 1024px 이하                          | 사이드바를 게임 아래로 이동                                              |
-| 가로 화면이면서 높이 500px 이하(휴대폰) | 헤더·소개 숨김, 게임이 화면 높이를 모두 채우고 버튼은 오른쪽에 세로 배치 |
-| 터치 기기에서 권장 방향이 아닐 때       | 버튼 줄에 회전 안내 문구 표시                                            |
+| 화면 조건                               | 레이아웃                                                      |
+| --------------------------------------- | ------------------------------------------------------------- |
+| 기본                                    | 위에 제목 줄(기록·상태), 아래에 버튼 줄                       |
+| 가로 화면이면서 높이 500px 이하(휴대폰) | 제목 줄 숨김, 게임이 화면 높이를 모두 쓰고 버튼은 오른쪽 세로 |
+| 터치 기기에서 권장 방향이 아닐 때       | 회전 안내가 게임 화면을 덮음(전체화면이 아니어도)             |
 
-- 게임 카드(제목 줄 + 캔버스 + 버튼 줄)는 화면 높이를 넘지 않게 줄어들며(`--stage-chrome`), 플레이 시작 시 카드 전체가 보이도록 스크롤한다.
+- 기록은 제목 줄과 설정 창에, 저장 상태·광고 제거·Mock 조절은 설정 창에 있다. 알림은 게임 화면 위에 잠깐 뜨고, 저장 문제가 있으면 설정 버튼에 표시점이 붙는다.
+- 브라우저가 iframe의 로컬 저장소를 차단하면 제목 줄에 "저장 불가"가 뜬다. 이번 세션 기록은 설정 창에서 볼 수 있지만 새로고침하면 설정 변경과 함께 사라진다.
 - 세로 게임은 `width: 540, height: 960, orientation: 'portrait'`로 바꾼다. 안내 문구와 전체화면 회전 안내도 이 값을 따른다.
 - 전체화면 버튼은 지원 브라우저에서만 보인다. `#stage`에 조작 버튼이 포함되어 전체화면을 유지한 채 시작·일시정지·재시작·메뉴 이동이 가능하며, 권장 방향이 아니면 회전 안내가 뜬다.
-
-### 화면 배치: page와 embed
-
-| 배치    | 적용 조건                                  | 표시 방식                                                                |
-| ------- | ------------------------------------------ | ------------------------------------------------------------------------ |
-| `page`  | 단독 페이지로 열 때(`layout: 'auto'` 기본) | 소개·사이드바·서비스 테스트 패널이 포함된 템플릿 데모 페이지             |
-| `embed` | iframe 안(CrazyGames, itch.io)             | 게임 카드가 창 전체를 채움. 기록은 제목 줄에, 저장 상태는 설정 창에 표시 |
-
-- `?layout=embed` 또는 `?layout=page`로 미리 볼 수 있다. iframe 전용 배포라면 `gameConfig.layout`을 `'embed'`로 고정한다.
-- `embed`에서는 문서가 스크롤되지 않는다. 알림은 게임 화면 위에 잠깐 뜨고, 저장 문제가 있으면 설정 버튼에 표시점이 붙는다.
-- 브라우저가 iframe의 로컬 저장소를 차단하면 제목 줄에 "저장 불가"가 뜬다. 이번 세션 기록은 설정 창에서 볼 수 있지만 새로고침하면 설정 변경과 함께 사라진다.
-- 휴대폰 세로 화면에서 가로 게임을 열면 전체화면이 아니어도 회전 안내가 화면을 덮는다.
 
 ### 렌더 배율
 
@@ -247,7 +252,7 @@ this.add.text(x, y, this.app.text.game.menuTitle, style);
 - **빌드·포트 분리**: 테스트 빌드는 `dist/` 대신 `test-results/builds/`에 생성하며 기존 서버를 재사용하지 않는다(포트: 개발 E2E `4273`, 배포 E2E `4274`, standalone `4175`, 공식 SDK `4176`).
 - **결과 및 워커**: 결과는 `test-results/` 하위(`e2e/dev/`, `e2e/preview/`, `standalone/`, `sdk/`)에 저장한다. CPU·GPU 경합을 줄이기 위해 기본 worker는 1개다.
 - **CI**: `check`, 개발·배포 E2E, `standalone` 테스트를 자동 실행하며 실패 시 trace·스크린샷을 보관한다. 공식 CDN 테스트는 `workflow_dispatch`의 `sdk_smoke`로 수동 실행한다([SDK 안내](CRAZYGAMES.md#검증-범위와-공식-문서)).
-- **테스트 파일**: `contract`(저장 보호·asset 실패·오류 정지·전체화면), `crazygames`(SDK 경계), `embed`(iframe), `responsive`(page), `demo`(예제 흐름·언어)로 나뉘며 요소는 `ui.ts` ID로 찾는다.
+- **테스트 파일**: `contract`(저장 보호·asset 실패·오류 정지·전체화면), `crazygames`(SDK 경계), `embed`(iframe·단독 탭 배치), `responsive`(화면 크기별 배치), `demo`(예제 흐름·광고·언어)로 나뉘며 요소는 `ui.ts` ID로 찾는다.
 - **브라우저 한계**: 공통 흐름은 Chromium·Firefox·WebKit에서 돌리고, CDP 터치(`tests/e2e/touch.ts`)는 Pixel 7 전용이다. WebKit·모바일 에뮬레이션은 실제 Safari·실기기 검증을 대체하지 못한다.
 
 실제 iPhone·Android에서는 아래 항목을 직접 확인하고 기기·OS·브라우저·결과를 기록한다.
@@ -268,7 +273,7 @@ npm run preview          # 배포 전 dist 로컬 확인
 
 배포 대상(`--mode` 또는 `VITE_PLATFORM`) 없이 `npm run build`를 실행하면 중단된다. 자체 호스팅에 CrazyGames 빌드를 올리면 광고 차단기 등으로 SDK가 막힐 때 저장이 실패하기 때문이다.
 
-- `dist/` 전체(음원 포함)를 정적 서버에 올린다. `base: './'` 설정으로 하위 경로(`/my-game/`)와 itch.io(zip)에도 그대로 배포되며, iframe 환경은 자동으로 `embed` 배치가 적용된다.
+- `dist/` 전체(음원 포함)를 정적 서버에 올린다. `base: './'` 설정으로 하위 경로(`/my-game/`)와 itch.io(zip)에도 그대로 배포되며, iframe 안에서도 같은 전체 화면 배치로 열린다.
 - CrazyGames 제출은 [CrazyGames 안내](CRAZYGAMES.md)를 따른다(기본 Basic Launch, Full Launch 승인 후 광고 활성화).
 - `.env.local`의 `VITE_PLATFORM`으로 기본 대상을 정할 수 있다. 잘못된 값이거나 전용 명령의 `--mode`와 충돌하면 빌드가 중단되며, [Vite mode 규칙](https://vite.dev/guide/env-and-mode)상 `preview` 시점에 대상이 바뀌지는 않는다.
 - 클라이언트 라우터가 없어 SPA rewrite 설정은 불필요하다. `index.html`을 파일로 직접 열지 말고 HTTP 서버로 연다.

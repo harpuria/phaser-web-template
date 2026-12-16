@@ -18,7 +18,7 @@ src/core/                 게임과 무관한 공통 모듈
   screen.ts viewport.ts     전체화면·방향 고정, EXPAND 안전 영역 카메라·zoom
   renderScale.ts            고해상도 렌더 배율 계산(Phaser 없는 순수 함수, 픽셀 아트는 정수)
   csv.ts tuning.ts          CSV 파서, 조정값 표 검증(id·숫자·범위·덮어쓰기)
-  layout.ts locale.ts       page/embed 배치 결정, 브라우저 언어 선택(순수 함수)
+  locale.ts                 브라우저 언어 선택(순수 함수)
   errors.ts                 예기치 않은 오류 감시(다른 origin 오류 제외)
 src/services/platform.ts  광고·결제·보유 조회·분석 계약, capability gate, 광고 제거 시 midgame 차단, Mock, unavailable
 src/services/removeAds.ts '광고 제거' 구매·복원·보유 상태와 구매 기록 캐시 schema
@@ -28,7 +28,7 @@ src/scenes/               공통 Boot / Preload 장면
 src/game/                 게임 전용: 장면, 저장 schema, 진행 상태(session), asset 목록, 문구(strings)
   data/index.ts             조정값 id 목록과 로더(`app.data`)
 src/ui/system.ts          HTML 공통 계약: 오류·광고 중 조작 차단, 일시정지·회전·오류 안내(유지)
-src/ui/Shell.ts           예제 HTML 메뉴·HUD·설정·서비스 패널, page·embed 배치(교체 대상)
+src/ui/Shell.ts           예제 HTML 버튼 줄·설정 창·보상형 광고·광고 제거(교체 대상)
 tests/unit/               공통 경계 단위 테스트
 tests/e2e/                contract·crazygames·embed·demo·responsive(요소 ID는 ui.ts)
 ```
@@ -98,7 +98,7 @@ tests/e2e/                contract·crazygames·embed·demo·responsive(요소 I
 - **뷰포트와 렌더 배율**: `Scale.EXPAND`와 안전 영역(`width`×`height`)을 사용한다. `centerSafeArea`가 카메라를 `App.renderScale`(`k`, 시작 시 1회 결정)로 zoom하고 리사이즈마다 중앙 정렬한다. 벡터·고해상도 텍스처는 `k`배로 준비해 `1/k`로 줄여 쓴다.
 - **픽셀 아트**: `gameConfig.pixelArt`(기본 true)면 Phaser `pixelArt`(nearest 텍스처, 정수 좌표)를 켜고 `k`를 정수로 고른다. 그래서 도트 한 칸이 캔버스 `k`×`k` 화소로 고르게 그려진다. 캔버스를 화면 크기에 맞추는 마지막 CSS 확대·축소는 `BootScene`이 부드러운 보간으로 되돌려, 화면 비율이 정수가 아니어도 도트 크기가 들쭉날쭉하지 않다. 픽셀 아트 PNG는 원본 크기 그대로 `setScale(1)`이나 정수배로 쓴다.
 - **전체화면과 방향 고정**: 대상은 캔버스·오버레이·버튼 줄을 포함한 `#stage`다. `bindFullscreenOrientation`이 진입 시 방향 고정을 요청하고 종료(버튼·Esc·뒤로 가기) 시 해제한다. 전체화면 버튼은 `document.fullscreenEnabled`일 때만 보인다.
-- **레이아웃과 언어**: `resolveLayout`이 시작 시 1회 배치를 정한다(`auto`면 iframe은 `embed`, 단독은 `page`, `?layout=` 우선). 문구는 `App.text`에서 읽으며 `core/`·`services/`는 문구 대신 상태 코드(`PlatformContext.warning = 'platform-unavailable'`)만 반환한다.
+- **레이아웃과 언어**: HTML 배치는 하나(창 전체를 채우는 게임 카드)이며 iframe 여부로 바뀌지 않는다. 문구는 `App.text`에서 읽으며 `core/`·`services/`는 문구 대신 상태 코드(`PlatformContext.warning = 'platform-unavailable'`)만 반환한다.
 - **설정 반영**: `app.applySettings()`가 오디오·`app.listenSettings()` 구독자·Shell에 즉시 반영한다. 구독은 현재 설정을 즉시 전달하며 반환된 해제 함수를 `shutdown`에 연결한다. 메뉴 tween·CSS 전환은 `reducedMotion`을 따르며 OS 설정은 최초 기본값이다.
 
 ## HTML UI 계약

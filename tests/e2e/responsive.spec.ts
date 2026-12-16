@@ -48,9 +48,10 @@ for (const [name, width, height, touch] of viewports) {
           box.width /
           (canvas.width / Number(canvas.parentElement!.dataset.renderScale)),
         horizontalScroll: document.documentElement.scrollWidth > innerWidth,
-        rotateTip: (() => {
-          const tip = document.querySelector('.rotate-tip');
-          return !!tip && getComputedStyle(tip).display !== 'none';
+        // 세로로 든 휴대폰에서는 회전 안내가 게임 화면을 덮는다.
+        rotateHint: (() => {
+          const hint = document.querySelector('#rotate-hint');
+          return !!hint && getComputedStyle(hint).display !== 'none';
         })(),
       };
     });
@@ -65,7 +66,7 @@ for (const [name, width, height, touch] of viewports) {
     expect(layout.cardInView).toBe(true);
     expect(layout.horizontalScroll).toBe(false);
     const portraitPhone = touch && width < 600 && height > width;
-    if (portraitPhone) expect(layout.rotateTip).toBe(true);
+    if (portraitPhone) expect(layout.rotateHint).toBe(true);
     else expect(layout.scale).toBeGreaterThanOrEqual(0.5);
     await page.screenshot({ path: testInfo.outputPath('playing.png') });
     await context.close();

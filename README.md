@@ -18,7 +18,7 @@ npm run dev
 - **접속**: 터미널의 Local 주소(기본 `http://localhost:5173`)로 연다. 같은 Wi-Fi 휴대폰에서는 Network 주소를 사용한다.
 - **데모**: `플레이 시작`을 누르면 30초 별 모으기 예제가 시작된다. 방향키·WASD·게임패드나 화면 터치(누른 방향)로 움직인다.
 - **개발 모드**: 기본값은 CrazyGames다. SDK 없이 개발하거나 오프라인 환경에서는 `npm run dev:standalone`을 쓴다.
-- **화면 배치**: 단독 페이지는 `page`, iframe(CrazyGames·itch.io) 안에서는 전체 화면 `embed`로 열린다(`?layout=embed`로 미리보기).
+- **화면 배치**: 단독 탭과 iframe(CrazyGames·itch.io) 모두 게임 카드가 창 전체를 채우고 페이지가 스크롤되지 않는다.
 
 ## 주요 기능
 
@@ -32,7 +32,7 @@ npm run dev
 | 음소거·전체/BGM/SFX 음량, 움직임 줄이기 설정      | `src/core/settings.ts`, `src/core/audio.ts`                     |
 | 중첩 일시정지(수동·설정창·탭 숨김)                | `src/core/pause.ts`                                             |
 | 반응형 화면(EXPAND 안전 영역), 전체화면·회전 안내 | `src/core/viewport.ts`, `src/core/screen.ts`, `src/ui/Shell.ts` |
-| iframe 배포용 전체 화면 레이아웃(`embed`)         | `src/core/layout.ts`, `src/ui/Shell.ts`, `src/style.css`        |
+| 창 전체를 채우는 게임 카드(iframe·단독 탭 공통)   | `src/ui/Shell.ts`, `src/style.css`                              |
 | 한·영 다국어 문구와 브라우저 언어 자동 선택       | `src/game/strings.ts`, `src/core/locale.ts`                     |
 | 오류 안내 화면(외부 스크립트 오류 제외)           | `src/core/errors.ts`, `src/ui/system.ts`                        |
 | 광고·결제·분석 Adapter와 개발용 Mock              | `src/services/platform.ts`                                      |

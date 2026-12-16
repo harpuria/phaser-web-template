@@ -1,24 +1,19 @@
-import Phaser from 'phaser';
 import type { App } from '../app';
 import { gameConfig } from '../config/game';
-import { isFramed, resolveLayout, type Layout } from '../core/layout';
 import { fullscreenAvailable } from '../core/screen';
-import { assetKeys } from '../game/assets';
 import { GameScene, MenuScene } from '../game/scenes';
 import { MockAdapter } from '../services/platform';
 import { escape as e, SystemUi } from './system';
 
 /**
- * 예제 HTML UI(메뉴 버튼, 기록, 설정, 서비스 시험). 파생 게임에 맞게 교체한다.
+ * 예제 HTML UI(조작 버튼 줄, 기록, 설정 창). 파생 게임에 맞게 교체한다.
  * 교체할 때도 `SystemUi`(오류·광고 중 조작 차단, 일시정지·회전 안내)는 그대로 연결한다.
  *
- * - `page`: 템플릿 소개 페이지. 단독 페이지로 열 때의 기본값.
- * - `embed`: 게임 카드가 창 전체를 채우고 페이지 스크롤이 없다. iframe(CrazyGames, itch.io)의 기본값.
- *
- * 두 배치는 같은 id를 쓰므로 검사와 이벤트 연결은 하나다. 배치에 따라 없는 요소는 `optional()`로 다룬다.
+ * 게임 카드가 창 전체를 채우고 페이지 스크롤이 없다(CrazyGames·itch.io iframe과 단독 탭 공통).
+ * 서비스 사용 예시: 보상형 광고(`#reward`, 메뉴·결과 화면), 광고 제거 구매(설정 창 `#purchase`).
+ * 중간 광고(midgame)는 판이 끝날 때 `GameScene.finish()`가 요청한다.
  */
 export class Shell {
-  readonly layout: Layout;
   private controller = new AbortController();
   private root: HTMLElement;
   private system: SystemUi;
@@ -26,14 +21,7 @@ export class Shell {
 
   constructor(private app: App) {
     this.root = document.querySelector<HTMLElement>('#app')!;
-    this.layout = resolveLayout(gameConfig.layout, location.search, isFramed());
-    document.documentElement.dataset.layout = this.layout;
-    this.root.dataset.layout = this.layout;
-    this.root.dataset.orientation = gameConfig.orientation;
-    this.root.style.setProperty('--game-w', String(gameConfig.width));
-    this.root.style.setProperty('--game-h', String(gameConfig.height));
-    this.root.innerHTML =
-      this.layout === 'embed' ? this.embedMarkup() : this.pageMarkup();
+    this.root.innerHTML = this.stageMarkup() + this.dialogMarkup();
     this.system = new SystemUi(app, {
       container: this.root.querySelector<HTMLElement>('.canvas-wrap')!,
       gameElement: this.element('game'),
@@ -50,77 +38,46 @@ export class Shell {
 
   private stageMarkup() {
     const t = this.text;
-    const embed = this.layout === 'embed';
-    const orientation = gameConfig.orientation;
-    return `<section class="stage-card" id="stage" data-orientation="${orientation}" aria-label="${e(t.stageLabel)}">
-        <div class="stage-heading"><span><span class="dot"></span> STAR COLLECTOR <small>${e(t.stageTag)}</small></span>${embed ? '<span id="compact-stats"></span>' : ''}<span id="mode-label">MENU</span></div>
-        <div class="canvas-wrap"><div id="game" tabindex="0" aria-label="${e(t.gameLabel)}"></div>${embed ? '<p id="notice" class="toast" role="status" aria-live="polite" hidden></p>' : ''}</div>
-        <div class="game-toolbar"><p><kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd> ${e(t.moveHint)} <span class="touch-hint">${e(t.touchHint)}</span><span class="rotate-tip">${e(t.rotateTip(orientation))}</span></p><div>
+    return `<section class="stage-card" id="stage" data-orientation="${gameConfig.orientation}">
+        <div class="stage-heading"><span id="compact-stats"></span><span id="mode-label">MENU</span></div>
+        <div class="canvas-wrap"><div id="game" tabindex="0" aria-label="${e(t.gameLabel)}"></div><p id="notice" class="toast" role="status" aria-live="polite" hidden></p></div>
+        <div class="game-toolbar"><p><kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd> ${e(t.moveHint)}</p><div>
           <button id="fullscreen" class="secondary" data-game-control hidden>${e(t.fullscreen)}</button>
           <button id="pause" class="secondary" data-game-control hidden>${e(t.pause)}</button>
           <button id="home" class="secondary" data-game-control hidden>${e(t.home)}</button>
-          ${embed ? this.settingsButton() + this.retryButton() : ''}
-          <button id="play" class="primary" data-game-control>${e(t.play)} <span>↗</span></button>
+          <button id="settings" class="secondary" data-game-control>${e(t.settings)}</button>
+          <button id="retry-save" class="secondary" data-game-control hidden>${e(t.retrySave)}</button>
+          <button id="reward" class="secondary" data-game-control hidden>${e(t.reward(this.app.data.tuning.reward_bonus_seconds))}</button>
+          <button id="play" class="primary" data-game-control>${e(t.play)}</button>
         </div></div>
       </section>`;
   }
 
-  private settingsButton() {
-    const wide = this.layout === 'page' ? ' wide' : '';
-    return `<button id="settings" class="secondary${wide}" data-game-control>${e(this.text.settings)} <span>⚙</span></button>`;
-  }
-
-  private retryButton() {
-    const wide = this.layout === 'page' ? ' wide' : '';
-    return `<button id="retry-save" class="secondary${wide}" data-game-control hidden>${e(this.text.retrySave)}</button>`;
-  }
-
-  private pageMarkup() {
-    const t = this.text;
-    return `
-      <header class="header"><span class="brand"><span class="brand-icon">ϟ</span> PHASER <span class="muted">/ WEB TEMPLATE</span></span><span class="version">v${e(gameConfig.version)} <span class="dot"></span> READY TO BUILD</span></header>
-      <section class="intro"><p class="eyebrow">THE FIRST FRAME OF YOUR NEXT IDEA</p><h1>${e(t.heroTitle)}<span>.</span></h1><p class="subtitle">${e(t.heroSubtitle)}</p></section>
-      <div class="workspace">${this.stageMarkup()}
-      <aside class="sidebar"><section class="panel"><div class="panel-title"><h2>${e(t.records)}</h2><span class="tag" id="storage-kind">LOCAL SAVE</span></div><div class="stats"><div><strong id="best">0</strong><span>${e(t.best)}</span></div><div><strong id="rounds">0</strong><span>${e(t.rounds)}</span></div></div><p id="storage-status" class="caption"></p>${this.retryButton()}${this.settingsButton()}</section>
-      <section class="panel"><div class="panel-title"><h2>${e(t.featuresTitle)}</h2><span class="tag green">INCLUDED</span></div><ul class="features">${t.features.map((item) => `<li>${e(item)}</li>`).join('')}</ul></section></aside></div>
-      <section class="toolbox"><div><p class="eyebrow">SERVICE PLAYGROUND</p><h2>${e(t.playgroundTitle)}</h2><p class="caption" id="service-mode"></p></div><div class="service-actions"><label class="check" id="consent-label"><input id="consent" type="checkbox" /> ${e(t.consent)}</label><select id="outcome" aria-label="${e(t.outcomeLabel)}">${(['completed', 'cancelled', 'error'] as const).map((value) => `<option value="${value}">${e(t.outcomes[value])}</option>`).join('')}</select><button id="reward" class="secondary" data-game-control>${e(t.reward)}</button><button id="purchase" class="secondary" data-game-control>${e(t.purchase)}</button><button id="sound" class="secondary" data-game-control>${e(t.sound)}</button></div><p id="notice" role="status" aria-live="polite">${e(t.ready)}</p></section>
-      <footer><span>PHASER ${e(Phaser.VERSION)} · TYPESCRIPT · VITE</span><span>${e(t.footerStart)} <code>src/game/</code></span></footer>
-      ${this.dialogMarkup()}`;
-  }
-
-  private embedMarkup() {
-    return this.stageMarkup() + this.dialogMarkup();
-  }
-
   private dialogMarkup() {
     const t = this.text;
-    const embed = this.layout === 'embed';
     const range = (id: 'master' | 'music' | 'sfx') =>
       `<label class="range-label">${e(t[id])}<input id="${id}" type="range" min="0" max="1" step="0.05" /></label>`;
-    return `<dialog id="settings-dialog" aria-labelledby="settings-title"><form method="dialog"><div class="panel-title"><h2 id="settings-title">${e(t.settingsTitle)}</h2>${embed ? '<span class="tag" id="storage-kind">LOCAL SAVE</span>' : ''}<button id="settings-close" class="icon-button" aria-label="${e(t.closeSettings)}">✕</button></div>
-      <p class="caption" id="${embed ? 'storage-status' : 'settings-storage'}"></p>
-      ${embed ? '<p class="caption" id="compact-stats-detail"></p>' : ''}
-      <label class="check"><input id="muted" type="checkbox" /> ${e(t.muted)}</label>${range('master')}${range('music')}${range('sfx')}<label class="check"><input id="reducedMotion" type="checkbox" /> ${e(t.reducedMotion)}</label><hr /><p class="caption">${e(t.resetNote)}</p><button id="reset" type="button" class="danger wide">${e(t.reset)}</button><button id="reset-settings" type="button" class="secondary wide">${e(t.resetSettings)}</button><button id="settings-done" class="primary wide">${e(t.done)}</button></form></dialog>`;
+    return `<dialog id="settings-dialog" aria-labelledby="settings-title"><form method="dialog"><div class="panel-title"><h2 id="settings-title">${e(t.settingsTitle)}</h2><span class="tag" id="storage-kind">LOCAL SAVE</span><button id="settings-close" class="icon-button" aria-label="${e(t.closeSettings)}">✕</button></div>
+      <p class="caption" id="storage-status"></p>
+      <p class="caption">${e(t.best)} <strong id="best">0</strong> · ${e(t.rounds)} <strong id="rounds">0</strong></p>
+      <label class="check"><input id="muted" type="checkbox" /> ${e(t.muted)}</label>${range('master')}${range('music')}${range('sfx')}<label class="check"><input id="reducedMotion" type="checkbox" /> ${e(t.reducedMotion)}</label>
+      <button id="purchase" type="button" class="secondary wide" data-game-control hidden>${e(t.removeAds)}</button><p class="caption" id="purchase-status" role="status"></p>
+      <fieldset id="mock-services" hidden><legend>${e(t.mockTitle)}</legend><label class="check"><input id="consent" type="checkbox" /> ${e(t.consent)}</label><select id="outcome" aria-label="${e(t.outcomeLabel)}">${(['completed', 'cancelled', 'error'] as const).map((value) => `<option value="${value}">${e(t.outcomes[value])}</option>`).join('')}</select></fieldset>
+      <hr /><p class="caption">${e(t.resetNote)}</p><button id="reset" type="button" class="danger wide">${e(t.reset)}</button><button id="reset-settings" type="button" class="secondary wide">${e(t.resetSettings)}</button><button id="settings-done" class="primary wide">${e(t.done)}</button></form></dialog>`;
   }
 
   private element<T extends HTMLElement = HTMLElement>(id: string) {
     return this.root.querySelector<T>(`#${id}`)!;
   }
-  /** 배치에 따라 없을 수 있는 요소(page 전용 사이드바·서비스 시험 등). */
-  private optional<T extends HTMLElement = HTMLElement>(id: string) {
-    return this.root.querySelector<T>(`#${id}`) ?? undefined;
-  }
   private on(id: string, event: string, handler: () => void) {
-    this.optional(id)?.addEventListener(event, handler, {
+    this.element(id).addEventListener(event, handler, {
       signal: this.controller.signal,
     });
   }
-  private notify(message: string, kind: 'info' | 'loading-error' = 'info') {
+  /** 게임 화면 위에 짧은 알림을 잠깐 띄운다. */
+  private notify(message: string) {
     const notice = this.element('notice');
     notice.textContent = message;
-    notice.dataset.kind = kind;
-    if (this.layout !== 'embed') return;
-    // embed에서는 일반 알림을 게임 화면 위에 잠깐 표시한다.
     notice.hidden = false;
     clearTimeout(this.noticeTimer);
     this.noticeTimer = window.setTimeout(() => (notice.hidden = true), 4000);
@@ -139,9 +96,6 @@ export class Shell {
       if (mode === 'menu')
         (app.game!.scene.getScene('Menu') as MenuScene).startGame();
       else app.game!.scene.getScene('Game').scene.restart();
-      // 플레이 중에는 게임 카드 전체(캔버스 + 버튼 줄)가 화면 안에 오도록 스크롤한다.
-      if (this.layout === 'page')
-        this.element('stage').scrollIntoView({ block: 'nearest' });
       this.element('game').focus({ preventScroll: true });
     });
     this.on('pause', 'click', () => {
@@ -216,6 +170,7 @@ export class Shell {
       this.element<HTMLDialogElement>('settings-dialog').close();
       this.render();
     });
+    // 개발용 Mock 조작(설정 창, Mock 환경에서만 보인다). 실제 플랫폼에서는 동의·결과를 플랫폼이 정한다.
     this.on('consent', 'change', () => {
       app.platform.consent = this.element<HTMLInputElement>('consent').checked;
     });
@@ -225,28 +180,39 @@ export class Shell {
           'outcome',
         ).value as MockAdapter['outcome'];
     });
-    const request = async (type: 'reward' | 'purchase') => {
-      if (app.pause.has('service')) return;
-      this.notify(t.notices.requesting);
-      const result = await (type === 'reward'
-        ? app.platform.rewarded()
-        : app.removeAds.buy());
-      const label =
-        type === 'reward' ? t.notices.rewardLabel : t.notices.purchaseLabel;
-      // 결과 코드(completed, unavailable 등)는 언어와 관계없이 그대로 표시한다.
-      this.notify(
-        `${label}: ${result.status}${result.status === 'completed' && result.mock ? t.notices.mockNote : ''}${type === 'purchase' && app.removeAds.owned ? t.notices.adsRemovedNote : ''}`,
-      );
-    };
+    // 보상형 광고 예시: 끝까지 본 경우(completed)에만 다음 한 판에 시간을 더한다.
+    // 이 보상은 저장하지 않는다. 재화처럼 저장하는 보상이라면 `result.mock`이 true일 때 저장하지 않는다(removeAds.ts 참고).
     this.on('reward', 'click', () => {
-      void request('reward');
+      void (async () => {
+        if (app.pause.has('service')) return;
+        this.notify(t.notices.requesting);
+        const result = await app.platform.rewarded();
+        const seconds = app.data.tuning.reward_bonus_seconds;
+        if (result.status === 'completed') app.session.bonusSeconds = seconds;
+        // 결과 코드(completed, unavailable 등)는 언어와 관계없이 그대로 표시한다.
+        const detail =
+          result.status === 'completed'
+            ? (result.mock ? t.notices.mockNote : '') +
+              t.notices.bonusReady(seconds)
+            : '';
+        this.notify(`${t.notices.rewardLabel}: ${result.status}${detail}`);
+        this.render();
+      })();
     });
+    // 광고 제거 예시: 구매는 `app.removeAds.buy()`로만 한다. 보유 중이면 중간 광고가 나오지 않는다.
     this.on('purchase', 'click', () => {
-      void request('purchase');
-    });
-    this.on('sound', 'click', () => {
-      app.audio?.sfx(assetKeys.collect);
-      this.notify(t.notices.soundPlayed);
+      void (async () => {
+        const status = this.element('purchase-status');
+        status.textContent = t.notices.requesting;
+        const result = await app.removeAds.buy();
+        const mock =
+          result.status === 'completed' && result.mock
+            ? t.notices.mockNote
+            : '';
+        const removed = app.removeAds.owned ? ` · ${t.adsRemoved}` : '';
+        status.textContent = `${t.notices.purchaseLabel}: ${result.status}${mock}${removed}`;
+        this.render();
+      })();
     });
     document.addEventListener(
       'keydown',
@@ -271,8 +237,7 @@ export class Shell {
     const mode = app.session.mode;
     const { best, rounds } = app.save.data;
     const set = (id: string, value: string) => {
-      const element = this.optional(id);
-      if (element) element.textContent = value;
+      this.element(id).textContent = value;
     };
     set('best', String(best));
     set('rounds', String(rounds));
@@ -285,18 +250,10 @@ export class Shell {
       'compact-stats',
       sessionOnly ? t.storage.sessionOnlyLabel : t.compactStats(best, rounds),
     );
-    set('compact-stats-detail', `${t.best} ${best} · ${t.rounds} ${rounds}`);
-    if (this.layout === 'page' && app.loadingError)
-      this.notify(app.loadingError, 'loading-error');
 
     const ready =
       app.save.status === 'ready' && app.settings.status === 'ready';
     const localSdk = app.platform.environment === 'local';
-    const storageMessage = localSdk
-      ? t.storage.sdkLocal
-      : app.storageKind === 'crazygames'
-        ? t.storage.crazygames
-        : t.storage.local;
     set(
       'storage-kind',
       localSdk
@@ -309,14 +266,6 @@ export class Shell {
     );
     const canRetry = app.save.canRetry || app.settings.canRetry;
     this.element('retry-save').hidden = !canRetry;
-    set(
-      'settings-storage',
-      sessionOnly
-        ? t.storage.sessionOnly
-        : app.settings.status === 'ready'
-          ? storageMessage
-          : t.storage.settingsFailed,
-    );
     // data-state는 문구와 관계없이 저장 상태를 나타낸다(검사·다른 UI에서 사용).
     const storageState =
       app.platformWarning ||
@@ -332,7 +281,11 @@ export class Shell {
     storageStatus.textContent = {
       'platform-unavailable': app.text.system.platformUnavailable,
       'session-only': t.storage.sessionOnly,
-      ready: storageMessage,
+      ready: localSdk
+        ? t.storage.sdkLocal
+        : app.storageKind === 'crazygames'
+          ? t.storage.crazygames
+          : t.storage.local,
       retrying: t.storage.retrying,
       protected: t.storage.protectedMode(app.save.status, app.settings.status),
     }[storageState];
@@ -349,45 +302,26 @@ export class Shell {
     this.element('pause').setAttribute('aria-pressed', String(manual));
     this.element('home').hidden = mode === 'menu';
     this.element('play').hidden = mode === 'playing';
-    this.element('play').innerHTML =
-      `${e(mode === 'result' ? t.replay : t.play)} <span>↗</span>`;
+    this.element('play').textContent = mode === 'result' ? t.replay : t.play;
     this.element('fullscreen').hidden = !(
       app.ready &&
       app.game &&
       fullscreenAvailable(app.game)
     );
-    this.renderServices();
+    // 서비스 버튼은 쓸 수 있는 환경에서만 보인다(광고 없는 Basic Launch, 결제 미연결 등에서는 숨김).
+    this.element('reward').hidden =
+      mode === 'playing' ||
+      !app.platform.adsAvailable ||
+      app.session.bonusSeconds > 0;
+    const owned = app.removeAds.owned;
+    this.element('purchase').hidden = owned || !app.platform.billingAvailable;
+    const purchaseStatus = this.element('purchase-status');
+    if (owned && !purchaseStatus.textContent)
+      set('purchase-status', t.adsRemoved);
+    this.element('mock-services').hidden = !app.platform.isMock;
 
     // 공통 계약(준비·광고·오류 상태의 조작 차단, 오버레이)을 마지막에 적용한다.
     this.system.render();
-    const reward = this.optional<HTMLButtonElement>('reward');
-    if (reward) reward.disabled ||= mode === 'playing';
-  }
-  private renderServices() {
-    const app = this.app;
-    const t = this.text;
-    const mock = app.platform.isMock;
-    const localSdk = app.platform.environment === 'local';
-    const disabled = app.platform.environment === 'disabled';
-    const hide = (id: string, hidden: boolean) => {
-      const element = this.optional(id);
-      if (element) element.hidden = hidden;
-    };
-    hide('consent-label', !mock && !disabled);
-    hide('outcome', !mock && !disabled);
-    hide('reward', !(mock || localSdk || disabled));
-    hide('purchase', !mock && !disabled);
-    const serviceMode = this.optional('service-mode');
-    if (serviceMode)
-      serviceMode.textContent = mock
-        ? t.serviceMode.mock
-        : localSdk
-          ? t.serviceMode.local
-          : app.platform.environment === 'crazygames'
-            ? t.serviceMode.crazygames
-            : app.platformWarning
-              ? app.text.system.platformUnavailable
-              : t.serviceMode.unavailable;
   }
   destroy() {
     clearTimeout(this.noticeTimer);

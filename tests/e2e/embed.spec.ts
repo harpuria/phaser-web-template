@@ -50,7 +50,6 @@ for (const [name, width, height, touch] of frames) {
     await page.goto(hostUrl);
     const frame = page.frameLocator('iframe');
     const u = ui(frame);
-    await expect(u.app).toHaveAttribute('data-layout', 'embed');
     await expect(u.play).toBeEnabled();
     await u.play.click();
     await expect(u.mode).toHaveText('PLAYING');
@@ -74,15 +73,11 @@ for (const [name, width, height, touch] of frames) {
         controls: ['#pause', '#home', '#settings'].every((selector) =>
           inView(box(selector)),
         ),
-        pageChrome: ['.header', '.intro', '.sidebar', '.toolbox', 'footer']
-          .map((selector) => document.querySelector(selector))
-          .filter(Boolean).length,
         // CrazyGames 모바일 요건: 길게 누르기·두 번 탭으로 텍스트가 선택되지 않는다.
         userSelect: getComputedStyle(document.body).userSelect,
       };
     });
     expect(layout.scroll).toBe(false);
-    expect(layout.pageChrome).toBe(0);
     expect(layout.userSelect).toBe('none');
     expect(layout.controls).toBe(true);
     // Toolbar and heading take the rest; the game uses most of the frame.
@@ -152,22 +147,19 @@ test('an iframe with blocked browser storage can finish a round and change setti
   await expect(u.mode).toHaveText('RESULT', { timeout: 20_000 });
   await u.settings.click();
   await expect(u.muted).toBeChecked();
-  await expect(frame.locator('#compact-stats-detail')).toContainText(/\b1\b/);
+  await expect(u.rounds).toHaveText('1');
   await page.reload();
   await u.settings.click();
   await expect(u.muted).not.toBeChecked();
-  await expect(frame.locator('#compact-stats-detail')).not.toContainText(
-    /\b1\b/,
-  );
+  await expect(u.rounds).toHaveText('0');
 });
 
-test('?layout=embed previews the iframe layout in a normal tab', async ({
+test('a normal tab uses the same full-window layout without scrolling', async ({
   page,
 }) => {
   await disableSdk(page);
   const u = ui(page);
-  await page.goto('/?layout=embed&round=1');
-  await expect(u.app).toHaveAttribute('data-layout', 'embed');
+  await page.goto('/?round=1');
   await u.play.click();
   await expect(u.mode).toHaveText('RESULT', { timeout: 20_000 });
   // Records live in the compact heading; the notice is a short toast.

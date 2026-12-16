@@ -82,16 +82,31 @@ test('service gates and responsive layout', async ({ page }, testInfo) => {
   const u = ui(page);
   const preview = process.env.E2E_PREVIEW === '1';
   await page.goto('/');
-  await u.reward.click();
-  await expect(u.notice).toContainText(
-    preview ? 'unavailable' : 'consent-required',
-  );
-  await u.consent.check();
-  await u.reward.click();
-  await expect(u.notice).toContainText(preview ? 'unavailable' : 'completed');
-  await u.outcome.selectOption('cancelled');
-  await u.purchase.click();
-  await expect(u.notice).toContainText(preview ? 'unavailable' : 'cancelled');
+  await expect(u.play).toBeEnabled();
+  if (preview) {
+    // 배포 빌드에는 Mock이 없으므로 보상형 광고·광고 제거 버튼과 Mock 조절이 숨는다.
+    await expect(u.reward).toBeHidden();
+    await u.settings.click();
+    await expect(u.purchase).toBeHidden();
+    await expect(u.mockServices).toBeHidden();
+    await u.settingsDone.click();
+  } else {
+    await u.reward.click();
+    await expect(u.notice).toContainText('consent-required');
+    await u.settings.click();
+    await expect(u.mockServices).toBeVisible();
+    await u.consent.check();
+    await u.settingsDone.click();
+    await u.reward.click();
+    await expect(u.notice).toContainText('completed');
+    // 보너스를 받으면 다음 판까지 보상 버튼이 숨는다.
+    await expect(u.reward).toBeHidden();
+    await u.settings.click();
+    await u.outcome.selectOption('cancelled');
+    await u.purchase.click();
+    await expect(u.purchaseStatus).toContainText('cancelled');
+    await u.settingsDone.click();
+  }
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

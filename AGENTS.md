@@ -4,6 +4,7 @@
 게임 수치(속도·시간·점수 등)는 코드에 숫자로 쓰지 않고 `data/tuning.csv`에 행을 추가해 `app.data.tuning.<id>`로 읽는다(id 목록은 `src/game/data/index.ts`). 빠른 수치 조정은 `config/tuning_overrides.json`에 둔다.
 `src/main.ts`와 `src/app.ts`는 구성 지점이다. `src/core/`와 `src/services/`는 게임 간 재사용 경계이며 `src/game/`이나 데모 asset 키를 import하지 않는다.
 데모 UI인 `src/ui/Shell.ts`는 파생 게임에 맞게 교체할 수 있다. 교체해도 `src/ui/system.ts`(오류·광고 중 조작 차단, 일시정지·회전 안내)는 연결한다.
+새 게임을 시작할 때 지우거나 교체할 데모 파일은 [개발 안내](docs/DEVELOPMENT.md#새-게임-시작-시-지우거나-교체할-데모-파일)에 모여 있다. 목록에 없는 공통 기반과 그 테스트는 지우지 않는다.
 
 ## 시작
 

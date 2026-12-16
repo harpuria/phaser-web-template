@@ -1,3 +1,5 @@
+/* 예제 UI 스타일. 게임 카드(제목 줄 + 캔버스 + 버튼 줄)가 창 전체를 채우고 페이지 스크롤이 없다.
+   CrazyGames·itch.io iframe과 단독 탭이 같은 배치를 쓴다. 파생 게임의 UI에 맞게 교체한다. */
 :root {
   font-family:
     Inter,
@@ -6,13 +8,19 @@
     'Segoe UI',
     sans-serif;
   color: #e2e8f0;
-  background: #0b1019;
+  background: #101827;
   font-synthesis: none;
   color-scheme: dark;
   font-size: 14px;
 }
 * {
   box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 body {
   margin: 0;
@@ -25,22 +33,20 @@ body {
   /* iOS Safari의 길게 누르기 메뉴(링크·이미지 미리보기)도 막는다. */
   -webkit-touch-callout: none;
 }
+#app {
+  height: 100%;
+}
 button,
 input,
 select {
   font: inherit;
-}
-button,
-a,
-input,
-select {
   -webkit-tap-highlight-color: transparent;
 }
 button {
   cursor: pointer;
   border: 1px solid transparent;
   border-radius: 9px;
-  padding: 12px 16px;
+  padding: 10px 14px;
   font-weight: 600;
   transition: background 0.16s;
 }
@@ -48,7 +54,6 @@ button:hover {
   filter: brightness(1.12);
 }
 button:focus-visible,
-a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 #game:focus-visible {
@@ -59,121 +64,51 @@ button:disabled {
   opacity: 0.5;
   cursor: wait;
 }
-a {
-  color: inherit;
-  text-decoration: none;
-}
 [hidden] {
   display: none !important;
 }
-#app {
-  max-width: 1440px;
-  margin: auto;
-  padding: 0 max(32px, env(safe-area-inset-right)) 0
-    max(32px, env(safe-area-inset-left));
-}
-.header {
-  height: 92px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid #222c3b;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 750;
-  letter-spacing: 1px;
-}
-.brand-icon {
-  display: grid;
-  place-items: center;
+.primary {
   background: #a3e635;
   color: #172113;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  font-size: 29px;
 }
-.muted {
-  color: #718096;
-  font-size: 12px;
-  font-weight: 500;
+.secondary {
+  background: #1b2636;
+  border-color: #303c4f;
+  color: #d6e0ef;
 }
-.version {
-  font: 11px monospace;
-  color: #8695aa;
-  letter-spacing: 1px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.danger {
+  background: #40222b;
+  color: #fda4af;
+  border-color: #663240;
 }
-.dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 100%;
-  background: #a3e635;
-  margin-right: 7px;
+.wide {
+  width: 100%;
+  margin-top: 12px;
 }
-.intro {
-  padding: 45px 0 32px;
-}
-.eyebrow {
-  font: 10px monospace;
-  letter-spacing: 2px;
-  color: #a3e635;
-  margin: 0 0 15px;
-}
-h1 {
-  font-size: 34px;
-  letter-spacing: -1.3px;
-  margin: 0;
-  font-weight: 750;
-}
-h1 > span {
-  color: #a3e635;
-}
-h2 {
-  font-size: 15px;
-  margin: 0;
-  font-weight: 650;
-}
-.subtitle {
-  color: #8493a8;
-  margin-top: 13px;
-  line-height: 1.7;
-}
-.workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 290px;
-  gap: 22px;
-  align-items: start;
-}
+
+/* 게임 카드 */
 .stage-card {
-  border: 1px solid #2a3545;
-  border-radius: 15px;
-  overflow: hidden;
-  background: #101827;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
+  background: #101827;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0
+    env(safe-area-inset-left);
 }
 .stage-heading {
-  height: 54px;
+  height: 40px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
+  gap: 12px;
+  padding: 0 14px;
   font: 11px monospace;
   letter-spacing: 1px;
   border-bottom: 1px solid #263144;
 }
-.stage-heading small {
-  font: 11px sans-serif;
-  letter-spacing: 0;
-  margin-left: 12px;
-  color: #718096;
+#compact-stats {
+  color: #cbd5e1;
 }
 #mode-label {
   color: #8291a6;
@@ -181,16 +116,13 @@ h2 {
 .canvas-wrap {
   position: relative;
   display: flex;
-  align-items: center;
   flex: 1;
-  background: #101827;
+  min-height: 0;
+  min-width: 0;
 }
 #game {
   width: 100%;
-  aspect-ratio: var(--game-w, 16) / var(--game-h, 9);
-  /* 게임 카드(제목 줄 + 버튼 줄)가 한 화면에 들어오도록 높이를 제한한다.
-     폭이 남으면 Phaser EXPAND가 좌우를 배경으로 채운다. */
-  max-height: calc(100dvh - var(--stage-chrome, 150px));
+  height: 100%;
   position: relative;
   overflow: hidden;
   touch-action: none;
@@ -198,6 +130,65 @@ h2 {
 #game canvas {
   display: block;
 }
+.game-toolbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid #263144;
+}
+.game-toolbar p {
+  margin: 0;
+  font-size: 11px;
+  color: #8291a6;
+}
+.game-toolbar > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+kbd {
+  font: 10px monospace;
+  background: #202c3d;
+  border: 1px solid #354254;
+  border-radius: 4px;
+  padding: 3px 5px;
+  color: #cbd5e1;
+}
+/* 저장 문제가 있으면 설정 버튼에 표시한다(상세 내용은 설정 창). */
+#settings[data-alert='true']::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 8px;
+  border-radius: 100%;
+  background: #fb7185;
+  vertical-align: middle;
+}
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 2;
+  max-width: calc(100% - 28px);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #0b1019e6;
+  border: 1px solid #303c4f;
+  font: 12px monospace;
+  color: #cbd5e1;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* SystemUi 오버레이(일시정지·회전·오류 안내, 전체화면 나가기, ?debug) */
 .overlay {
   position: absolute;
   inset: 0;
@@ -238,39 +229,16 @@ h2 {
   display: none;
   z-index: 1;
 }
-#stage:fullscreen {
-  width: 100vw;
-  height: 100dvh;
-  border: 0;
-  border-radius: 0;
+/* 터치 기기에서 권장 방향이 아니면 회전 안내가 게임 화면을 덮는다(전체화면이 아니어도). */
+@media (orientation: portrait) and (pointer: coarse) {
+  #stage[data-orientation='landscape'] #rotate-hint {
+    display: flex;
+  }
 }
-#stage:fullscreen .stage-heading,
-#stage:fullscreen #fullscreen {
-  display: none;
-}
-#stage:fullscreen .canvas-wrap {
-  min-height: 0;
-  min-width: 0;
-}
-#stage:fullscreen .game-toolbar {
-  flex-shrink: 0;
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
-}
-#exit-fullscreen {
-  display: none;
-  position: absolute;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
-  z-index: 3;
-  padding: 8px 12px;
-}
-#stage:fullscreen #exit-fullscreen {
-  display: block;
-}
-#stage:fullscreen #game {
-  height: 100%;
-  max-height: none;
-  aspect-ratio: auto;
+@media (orientation: landscape) and (pointer: coarse) {
+  #stage[data-orientation='portrait'] #rotate-hint {
+    display: flex;
+  }
 }
 @media (orientation: portrait) {
   #stage:fullscreen[data-orientation='landscape'] #rotate-hint {
@@ -282,62 +250,43 @@ h2 {
     display: flex;
   }
 }
-.game-toolbar {
-  min-height: 80px;
-  padding: 15px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-top: 1px solid #263144;
+#exit-fullscreen {
+  display: none;
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 3;
+  padding: 8px 12px;
 }
-.game-toolbar p {
-  font-size: 11px;
-  color: #8291a6;
-  line-height: 1.9;
+#stage:fullscreen {
+  width: 100vw;
+  height: 100dvh;
 }
-.game-toolbar > div {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
+#stage:fullscreen .stage-heading,
+#stage:fullscreen #fullscreen {
+  display: none;
 }
-kbd {
-  font: 10px monospace;
-  background: #202c3d;
-  border: 1px solid #354254;
-  border-radius: 4px;
-  padding: 3px 5px;
-  color: #cbd5e1;
+#stage:fullscreen #exit-fullscreen {
+  display: block;
 }
-.primary {
-  background: #a3e635;
-  color: #172113;
+
+/* 설정 창 */
+dialog {
+  background: #141e2d;
+  border: 1px solid #344154;
+  border-radius: 16px;
+  padding: 26px;
+  color: #e2e8f0;
+  width: min(420px, calc(100% - 32px));
+  max-height: 85dvh;
 }
-.primary span {
-  margin-left: 18px;
+dialog::backdrop {
+  background: #050910b8;
 }
-.secondary {
-  background: #1b2636;
-  border-color: #303c4f;
-  color: #d6e0ef;
-}
-.wide {
-  width: 100%;
-  margin-top: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-.panel {
-  border: 1px solid #263144;
-  background: #111a27;
-  padding: 22px;
-  border-radius: 15px;
+h2 {
+  font-size: 15px;
+  margin: 0;
+  font-weight: 650;
 }
 .panel-title {
   display: flex;
@@ -353,90 +302,23 @@ kbd {
   border: 1px solid #314052;
   border-radius: 4px;
   white-space: nowrap;
+  margin-left: auto;
 }
-.tag.green {
-  color: #a3e635;
-  background: #202d22;
-  border-color: #35442b;
-}
-.stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin: 26px 0 20px;
-}
-.stats > div {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-.stats > div + div {
-  border-left: 1px solid #2b3748;
-  padding-left: 24px;
-}
-.stats strong {
-  font: 36px monospace;
-  letter-spacing: -2px;
-  color: #f8fafc;
-}
-.stats span {
-  font-size: 11px;
-  color: #8493a8;
+.icon-button {
+  background: transparent;
+  color: #9eacc0;
+  padding: 6px 10px;
 }
 .caption {
   font-size: 12px;
   line-height: 1.8;
   color: #8a9ab0;
 }
-.features {
-  list-style: none;
-  padding: 0;
-  margin: 22px 0 0;
-}
-.features li {
-  font-size: 12px;
-  margin: 17px 0;
-  color: #a6b4c8;
-}
-.features li:before {
-  content: '✓';
-  color: #a3e635;
-  margin-right: 12px;
-}
-.toolbox {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 30px;
-  justify-content: space-between;
-  align-items: center;
-  border: 1px solid #263144;
-  border-radius: 15px;
-  padding: 24px;
-  margin-top: 24px;
-  background: #111a27;
-}
-.toolbox .eyebrow {
-  margin-bottom: 10px;
-}
-.toolbox h2 {
-  font-size: 17px;
-}
-.toolbox .caption {
-  margin-bottom: 0;
-}
-.service-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.service-actions button {
-  font-size: 11px;
-  padding: 10px 12px;
-}
 .check {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin: 16px 0;
   font-size: 12px;
   color: #c1cede;
 }
@@ -445,62 +327,11 @@ kbd {
   width: 17px;
   height: 17px;
 }
-select {
-  background: #1b2636;
-  border: 1px solid #303c4f;
-  padding: 9px;
-  border-radius: 7px;
-  color: #d6e0ef;
-}
-#notice {
-  flex-basis: 100%;
-  border-top: 1px solid #253143;
-  margin: 0;
-  padding-top: 16px;
-  font: 12px monospace;
-  color: #94a3b8;
-  line-height: 1.6;
-}
-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  margin: 26px 0;
-  padding-bottom: max(25px, env(safe-area-inset-bottom));
-  font-size: 10px;
-  letter-spacing: 1px;
-  color: #607087;
-}
-footer code {
-  color: #99a9bb;
-  letter-spacing: 0;
-}
-dialog {
-  background: #141e2d;
-  border: 1px solid #344154;
-  border-radius: 16px;
-  padding: 26px;
-  color: #e2e8f0;
-  width: min(420px, calc(100% - 32px));
-  max-height: 85dvh;
-}
-dialog::backdrop {
-  background: #050910b8;
-  backdrop-filter: blur(5px);
-}
-dialog .check {
-  margin: 20px 0;
-}
-.icon-button {
-  background: transparent;
-  color: #9eacc0;
-  padding: 6px 10px;
-}
 .range-label {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 22px 0;
+  margin: 18px 0;
   font-size: 13px;
   gap: 15px;
 }
@@ -508,172 +339,40 @@ input[type='range'] {
   accent-color: #a3e635;
   width: 60%;
 }
+select {
+  background: #1b2636;
+  border: 1px solid #303c4f;
+  padding: 9px;
+  border-radius: 7px;
+  color: #d6e0ef;
+}
+fieldset {
+  border: 1px dashed #3a475a;
+  border-radius: 9px;
+  margin: 12px 0 0;
+  padding: 4px 14px 14px;
+  font-size: 12px;
+  color: #8a9ab0;
+}
 hr {
   border: 0;
   border-top: 1px solid #303c4f;
-  margin: 24px 0;
+  margin: 20px 0;
 }
-.danger {
-  background: #40222b;
-  color: #fda4af;
-  border-color: #663240;
-}
-dialog .primary {
-  justify-content: center;
-  margin-top: 22px;
-}
-@media (max-width: 1080px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr) 250px;
-  }
-  .panel {
-    padding: 18px;
-  }
-  .touch-hint {
-    display: none;
-  }
-  .game-toolbar {
-    flex-wrap: wrap;
-  }
-  .stage-heading small {
-    display: none;
-  }
-}
-/* 태블릿 세로·작은 노트북: 사이드바를 게임 아래로 내려 게임 폭을 넓힌다. */
-@media (max-width: 1024px) {
-  .workspace {
-    grid-template-columns: 1fr;
-  }
-  .sidebar {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-}
-@media (max-width: 800px) {
-  #app {
-    padding: 0 max(20px, env(safe-area-inset-left)) 0
-      max(20px, env(safe-area-inset-right));
-  }
-  .header {
-    height: 74px;
-  }
-  .version {
-    font-size: 9px;
-  }
-  .version .dot,
-  .version {
-    letter-spacing: 0;
-  }
-  .brand {
-    font-size: 13px;
-    gap: 8px;
-  }
-  .brand .muted {
-    font-size: 9px;
-  }
-  .intro {
-    padding: 30px 0 22px;
-  }
-  h1 {
-    font-size: 28px;
-  }
-  .toolbox {
-    padding: 20px;
-  }
-  .game-toolbar {
-    min-height: 75px;
-  }
-  .game-toolbar p {
-    margin: 0;
-  }
-  .touch-hint {
-    display: inline;
-  }
-  footer {
-    flex-direction: column;
-  }
-  .subtitle {
-    font-size: 12px;
-  }
-}
-@media (max-width: 480px) {
-  .version {
-    display: none;
-  }
-  h1 {
-    font-size: 25px;
-  }
-  .eyebrow {
-    font-size: 8px;
-  }
-  .sidebar {
-    grid-template-columns: 1fr;
-  }
-  .sidebar .panel:last-child {
-    display: none;
-  }
-  .game-toolbar {
-    padding: 14px;
-  }
-  .game-toolbar > div {
-    width: 100%;
-  }
-  .game-toolbar button {
-    flex: 1;
-  }
-  .stage-heading {
-    padding: 0 14px;
-  }
-  .service-actions {
-    gap: 12px;
-  }
-  .service-actions .check {
-    width: 100%;
-  }
-  .toolbox h2 {
-    font-size: 16px;
-  }
-  .overlay {
-    font-size: 20px;
-  }
-  .overlay span {
-    font-size: 11px;
-  }
-  .stats {
-    margin: 18px 0;
-  }
-  .stats strong {
-    font-size: 30px;
-  }
-}
-/* 휴대폰 가로처럼 높이가 낮은 화면: 게임 카드가 화면 높이를 모두 쓰고 버튼은 오른쪽 세로 줄로 옮긴다. */
+
+/* 휴대폰 가로처럼 높이가 낮은 화면: 제목 줄을 숨기고 버튼을 오른쪽 세로 줄로 옮겨 게임 높이를 확보한다.
+   기록·저장 상태는 설정 창에서 볼 수 있다. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .header,
-  .intro,
-  .stage-heading {
-    display: none;
-  }
-  .workspace {
-    grid-template-columns: 1fr;
-  }
   .stage-card {
     flex-direction: row;
-    height: 100dvh;
-    border-radius: 0;
-    border-width: 0 1px;
+    padding-bottom: env(safe-area-inset-bottom);
   }
-  .canvas-wrap {
-    min-width: 0;
-  }
-  #game {
-    height: 100%;
-    max-height: none;
-    aspect-ratio: auto;
+  .stage-heading {
+    display: none;
   }
   .game-toolbar {
     flex-direction: column;
     justify-content: center;
-    min-height: 0;
     padding: 10px;
     border-top: 0;
     border-left: 1px solid #263144;
@@ -683,122 +382,23 @@ dialog .primary {
   }
   .game-toolbar > div {
     flex-direction: column;
-  }
-  .game-toolbar button {
-    padding: 10px 12px;
-  }
-}
-.rotate-tip {
-  display: none;
-}
-@media (orientation: portrait) and (pointer: coarse) {
-  [data-orientation='landscape'] .rotate-tip {
-    display: block;
+    flex-wrap: nowrap;
+    margin: 0;
   }
 }
-@media (orientation: landscape) and (pointer: coarse) {
-  [data-orientation='portrait'] .rotate-tip {
-    display: block;
+@media (max-width: 480px) {
+  .game-toolbar p {
+    display: none;
+  }
+  .overlay {
+    font-size: 20px;
+  }
+  .overlay span {
+    font-size: 11px;
   }
 }
 #app[data-reduced-motion='true'] * {
   transition: none !important;
   animation: none !important;
   scroll-behavior: auto !important;
-}
-/* embed: iframe(CrazyGames, itch.io) 안에서 게임 카드가 창 전체를 채운다. 페이지 스크롤이 없다. */
-html[data-layout='embed'],
-html[data-layout='embed'] body {
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-#app[data-layout='embed'] {
-  max-width: none;
-  height: 100%;
-  padding: 0;
-}
-#app[data-layout='embed'] .stage-card {
-  height: 100dvh;
-  border: 0;
-  border-radius: 0;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0
-    env(safe-area-inset-left);
-}
-#app[data-layout='embed'] .stage-heading {
-  height: 40px;
-  flex-shrink: 0;
-  gap: 12px;
-}
-#app[data-layout='embed'] .stage-heading small {
-  display: none;
-}
-#app[data-layout='embed'] .stage-heading > span:first-child {
-  margin-right: auto;
-}
-#app[data-layout='embed'] #compact-stats {
-  color: #cbd5e1;
-}
-#app[data-layout='embed'] .canvas-wrap {
-  min-height: 0;
-  min-width: 0;
-}
-#app[data-layout='embed'] #game {
-  height: 100%;
-  max-height: none;
-  aspect-ratio: auto;
-}
-#app[data-layout='embed'] .game-toolbar {
-  flex-shrink: 0;
-  min-height: 0;
-  padding: 10px 14px max(10px, env(safe-area-inset-bottom));
-}
-#app[data-layout='embed'] .game-toolbar p {
-  margin: 0;
-}
-#app[data-layout='embed'] .game-toolbar button {
-  padding: 10px 14px;
-}
-/* 저장 문제가 있으면 설정 버튼에 표시한다(상세 내용은 설정 창). */
-#settings[data-alert='true']::after {
-  content: '';
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-left: 8px;
-  border-radius: 100%;
-  background: #fb7185;
-  vertical-align: middle;
-}
-.toast {
-  position: absolute;
-  left: 50%;
-  bottom: 14px;
-  transform: translateX(-50%);
-  z-index: 2;
-  max-width: calc(100% - 28px);
-  margin: 0;
-  padding: 8px 14px;
-  border-radius: 8px;
-  background: #0b1019e6;
-  border: 1px solid #303c4f;
-  font: 12px monospace;
-  color: #cbd5e1;
-  text-align: center;
-  pointer-events: none;
-}
-@media (orientation: portrait) and (pointer: coarse) {
-  #app[data-layout='embed'] #stage[data-orientation='landscape'] #rotate-hint {
-    display: flex;
-  }
-}
-@media (orientation: landscape) and (pointer: coarse) {
-  #app[data-layout='embed'] #stage[data-orientation='portrait'] #rotate-hint {
-    display: flex;
-  }
-}
-@media (max-width: 480px) {
-  #app[data-layout='embed'] .game-toolbar p {
-    display: none;
-  }
 }

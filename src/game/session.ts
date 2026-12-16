@@ -17,4 +17,6 @@ export type Mode = 'menu' | 'playing' | 'result';
 export class Session {
   mode: Mode = 'menu';
   score = 0;
+  /** 보상형 광고로 얻은 다음 판 추가 시간(초). 판을 시작할 때 쓰고 0으로 돌린다. */
+  bonusSeconds = 0;
 }

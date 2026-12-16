@@ -29,8 +29,8 @@ CrazyGames HTML5 SDK v3를 기본으로 초기화한다(`src/config/game.ts`의 
 
 ## 화면 배치와 언어
 
-- CrazyGames는 게임을 iframe 안에서 실행한다. `gameConfig.layout: 'auto'`면 iframe에서 자동으로 `embed` 배치가 적용되어 게임 카드가 창 전체를 채우고 스크롤·소개·사이드바·외부 링크가 사라진다(제출용 게임은 `'embed'` 고정 가능).
-- 로컬에서는 `npm run dev:crazygames` 후 `?layout=embed`로 미리 본다. `embed.spec.ts`가 1040×585 등 iframe 크기에서 무스크롤과 버튼 노출을 검증한다.
+- CrazyGames는 게임을 iframe 안에서 실행한다. 템플릿 화면은 단독 탭과 iframe 모두 게임 카드가 창 전체를 채우고 스크롤·외부 링크가 없다.
+- 로컬에서는 `npm run dev:crazygames`로 연 화면이 iframe 배치와 같다. `embed.spec.ts`가 1040×585 등 iframe 크기에서 무스크롤과 버튼 노출을 검증한다.
 - 전체화면 버튼은 iframe이 전체화면을 허용할 때만 보인다. 플랫폼이 자체 전체화면 버튼을 제공하면 게임 내 버튼 유지 여부를 요구사항에 맞춰 정한다.
 - 문구는 브라우저 언어를 자동 감지하며 기본 대체 언어는 영어다(`gameConfig.locale`, `fallbackLocale`). 글로벌 이용자를 위해 영어 문구를 유지한다.
 - 광고·SDK·브라우저 확장 등 다른 origin 스크립트 오류는 게임을 멈추지 않는다. 게임 코드 오류만 오류 화면으로 멈춘다.
@@ -84,7 +84,7 @@ if (result.status === 'completed' && !result.mock) {
 4. 로그인·준비 상태에 따라 `capabilities.billing`을 켠다(게스트·미승인 게임은 false). 결제창 중 일시정지·음소거, 중복 구매·pending·환불 정책을 정하고 테스트한다([실제 Adapter 도입 절차](ARCHITECTURE.md#실제-adapter-도입-절차)).
 5. `gameConfig.services.removeAdsProduct`를 Xsolla에 등록한 SKU로 바꾼다. 결제 SDK·버전·검증 결과를 [의존성](DEPENDENCIES.md)에 기록한다.
 
-연결 전까지 게임은 광고 제거 버튼을 보이지 않거나 `buy()` 결과 `unavailable`을 안내한다. 템플릿 Shell은 Mock·SDK 없는 환경에서만 테스트 버튼을 보인다.
+연결 전까지 게임은 광고 제거 버튼을 보이지 않거나 `buy()` 결과 `unavailable`을 안내한다. 템플릿 Shell은 결제를 쓸 수 있을 때(Mock 포함)만 광고 제거 버튼을 설정 창에 보이고, 광고를 쓸 수 없으면 보상형 광고 버튼을 숨긴다.
 
 ## 저장과 제출
 

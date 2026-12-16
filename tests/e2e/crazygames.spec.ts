@@ -226,7 +226,6 @@ for (const kind of ['exception', 'rejection'] as const) {
       'settings',
       'reward',
       'purchase',
-      'sound',
       'fullscreen',
     ]) {
       await expect(page.locator('#' + id)).toBeDisabled();
