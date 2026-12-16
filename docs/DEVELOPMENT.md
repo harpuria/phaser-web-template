@@ -4,19 +4,20 @@
 
 별 모으기 예제는 사용법 데모다. 아래 순서대로 작업하면 공통 기능을 유지한 채 내 게임으로 교체할 수 있다.
 
-| 순서 | 파일                         | 할 일                                                                                                                                      |
-| ---- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 0    | `docs/game/README.md`        | 게임 개요·조작·저장 항목·배포 대상과 템플릿 출처(버전·commit)를 기록한다                                                                   |
-| 1    | `src/config/game.ts`         | `title`, `storagePrefix`, 해상도, `pixelArt`, `orientation`, `maxRenderScale`, `startScene`, `pausableScenes`, `locale`, `layout`을 맞춘다 |
-| 2    | `package.json`, `index.html` | 패키지 이름·`version`(게임 버전으로 사용), `<title>`·`description`·`theme-color`, `public/favicon.svg`를 수정한다                          |
-| 3    | `src/game/assets.ts`         | `assetKeys`·`queueAssets`를 내 게임 asset으로 교체하고 `public/assets/demo/`를 삭제한다                                                    |
-| 4    | `src/game/save.ts`           | 저장 schema를 정의한다(새 게임이면 `version: 1`부터 시작)                                                                                  |
-| 5    | `src/game/session.ts`        | 저장하지 않는 진행 상태(`Mode`, 점수 등)와 게임 규칙 값을 정의한다                                                                         |
-| 6    | `src/game/strings.ts`        | 지원 언어의 게임·UI 문구를 채우고 쓰지 않는 언어는 `locales`에서 뺀다                                                                      |
-| 7    | `src/game/scenes.ts`         | 내 게임 장면으로 교체한다(장면별 파일 분리 가능)                                                                                           |
-| 8    | `src/main.ts`                | `scene` 목록에 내 장면을 등록한다(`Boot`, `Preload`는 맨 앞 유지)                                                                          |
-| 9    | `src/ui/Shell.ts`            | HTML 메뉴·HUD를 교체하거나 삭제한다(아래 참고). `src/ui/system.ts`는 유지한다                                                              |
-| 10   | `tests/e2e/`                 | `demo.spec.ts`와 `ui.ts`(ID·asset 경로·저장 키)를 새 게임에 맞추고 `contract`·`crazygames`·`embed` 테스트는 유지한다                       |
+| 순서 | 파일                                        | 할 일                                                                                                                                                                   |
+| ---- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | `docs/game/README.md`                       | 게임 개요·조작·저장 항목·배포 대상과 템플릿 출처(버전·commit)를 기록한다                                                                                                |
+| 1    | `src/config/game.ts`                        | `title`, `storagePrefix`, 해상도, `pixelArt`, `orientation`, `maxRenderScale`, `startScene`, `pausableScenes`, `locale`, `layout`, `services.removeAdsProduct`를 맞춘다 |
+| 2    | `package.json`, `index.html`                | 패키지 이름·`version`(게임 버전으로 사용), `<title>`·`description`·`theme-color`, `public/favicon.svg`를 수정한다                                                       |
+| 3    | `src/game/assets.ts`                        | `assetKeys`·`queueAssets`를 내 게임 asset으로 교체하고 `public/assets/demo/`를 삭제한다                                                                                 |
+| 4    | `src/game/save.ts`                          | 저장 schema를 정의한다(새 게임이면 `version: 1`부터 시작)                                                                                                               |
+| 5    | `src/game/session.ts`                       | 저장하지 않는 진행 상태(`Mode`, 점수 등)를 정의한다                                                                                                                     |
+| 5-1  | `data/tuning.csv`, `src/game/data/index.ts` | 데모 수치 행을 지우고 내 게임 수치를 행으로 넣은 뒤 `tuningIds`를 맞춘다(아래 [게임 수치](#게임-수치)). `config/tuning_overrides.json`은 `{}`로 비운다                  |
+| 6    | `src/game/strings.ts`                       | 지원 언어의 게임·UI 문구를 채우고 쓰지 않는 언어는 `locales`에서 뺀다                                                                                                   |
+| 7    | `src/game/scenes.ts`                        | 내 게임 장면으로 교체한다(장면별 파일 분리 가능)                                                                                                                        |
+| 8    | `src/main.ts`                               | `scene` 목록에 내 장면을 등록한다(`Boot`, `Preload`는 맨 앞 유지)                                                                                                       |
+| 9    | `src/ui/Shell.ts`                           | HTML 메뉴·HUD를 교체하거나 삭제한다(아래 참고). `src/ui/system.ts`는 유지한다                                                                                           |
+| 10   | `tests/e2e/`                                | `demo.spec.ts`와 `ui.ts`(ID·asset 경로·저장 키)를 새 게임에 맞추고 `contract`·`crazygames`·`embed` 테스트는 유지한다                                                    |
 
 **Shell을 교체·삭제할 때**:
 
@@ -62,6 +63,24 @@ export class MyGame extends Phaser.Scene {
 
 장면 전환은 `transition(this, 'Result', this.app.transitionMs)`를 쓴다. 중복 전환을 막고, 움직임 줄이기 설정 시 페이드를 생략한다.
 
+## 게임 수치
+
+속도·시간·점수·확률처럼 기획이 조정하는 숫자는 코드에 쓰지 않고 `data/tuning.csv`에 둔다. 게임은 시작 시 표를 읽어 검증하고 `app.data.tuning.<id>`로 꺼내 쓴다.
+
+```csv
+id,value,min,max,unit,notes
+player_speed,290,50,1000,px/s,플레이어 이동 속도(안전 영역 단위)
+```
+
+1. `data/tuning.csv`에 행을 추가한다. `min`·`max`는 비워도 되며, 채우면 범위 밖 값을 막는다.
+2. `src/game/data/index.ts`의 `tuningIds`에 같은 id를 추가한다.
+3. 장면·규칙에서 `this.app.data.tuning.player_speed`로 읽는다. 공식은 수치를 인자로 받는 이름 있는 함수로 만든다(예: `roundMs(roundSeconds)`).
+
+- **빠른 조정**: `config/tuning_overrides.json`(`{"player_speed": 320}`)이 표 값 위에 덮어쓴다. 기획 CSV에 반영되면 해당 키를 지운다.
+- **검증**: 표에 없는 id, 코드가 모르는 id, 중복 id, 숫자가 아닌 값, 범위 밖 값, 모르는 덮어쓰기 id는 모두 시작 실패다(문제를 한 번에 모아 보여 준다). 같은 검사를 `tests/unit/data.test.ts`가 실제 파일로 돌려 `npm run check`에서 먼저 잡는다.
+- **코드에 남겨도 되는 숫자**: 화면 배치(안전 영역 px), 배열 크기, 수학 상수. 이유를 주석으로 적는다.
+- 숫자가 아닌 표(적 목록·웨이브 등)는 `src/core/csv.ts`의 `parseCsv`로 읽고 `src/game/data/`에 전용 검증을 추가한다.
+
 ## 입력
 
 `MoveInput`은 키보드(방향키·WASD), 게임패드(D-pad·왼쪽 스틱), 캔버스 터치/클릭 방향을 하나의 이동 벡터로 합친다.
@@ -80,7 +99,7 @@ load.bitmapFont('pixel', 'pixel.png', 'pixel.xml');
 ```
 
 - **렌더 배율(k)**: 고해상도 선명도를 위해 게임을 `k`배로 그린다(아래 [렌더 배율](#렌더-배율)). SVG는 크기에 `k`를 곱해 불러오고, PNG는 `@2x` 원본을 쓴 뒤 장면에서 `setScale(1 / k)`로 줄인다. 물리 충돌 크기는 텍스처 픽셀 기준이므로 `setCircle(r * k)`처럼 `k`를 곱한다.
-- 도트 그래픽은 `gameConfig.pixelArt = true`로 설정해 확대 시 흐림을 막는다.
+- **픽셀 아트**(`gameConfig.pixelArt = true`, 기본값): PNG를 원본 크기로 불러와 `setScale(1)`로 쓰고, 크게 보일 때는 2·3 같은 정수배로만 키운다. `k`가 정수라 `@2x` 파일이 필요 없고 도트 크기가 고르다([렌더 배율](#렌더-배율)). 고해상도 일러스트 게임은 `false`로 바꾼다.
 - 웹 글꼴을 Phaser 텍스트에 쓰면 로드 전에 그려질 수 있다. `document.fonts.load('16px MyFont')` 완료 후 장면을 시작하거나 bitmap font를 쓴다.
 - 필수 asset 중 하나라도 불러오지 못하면 `Preload`가 다음 장면으로 넘어가지 않고 오류 안내를 띄운다.
 
@@ -186,6 +205,7 @@ HTML 레이아웃(`Shell`, `src/style.css`) 전환 기준:
 고해상도 화면에서 흐려지지 않도록 `안전 영역 × k` 픽셀로 렌더링하고 카메라를 `k`배 zoom한다. 장면 좌표계는 그대로 960×540 단위다.
 
 - `k`는 시작 시 한 번 계산한다(`devicePixelRatio × 안전 영역 배율`을 0.25 단위로 반올림, `1..maxRenderScale`, `src/core/renderScale.ts`).
+- 픽셀 아트 모드는 `k`를 정수로 올림하고 상한도 정수로 올림한다(터치 기기 1.5 → 2). 마지막 화면 맞춤은 브라우저가 부드럽게 줄여 도트 크기가 고르다. 실기기에서 도트가 번져 보이면 `?debug`로 `k`를 확인한다.
 - 기본 상한은 PC 2, 터치 기기 1.5다. GPU 픽셀 수는 `k²`(1.5배 → 2.25배, 2배 → 4배)로 늘어난다.
 - `centerSafeArea`를 호출한 장면에서는 이후 추가되는 `Text`가 자동으로 `k`배 해상도로 그려진다(`Graphics`는 기본 선명).
 - 저사양 폰에서 프레임이 떨어지면 `maxRenderScale.mobile`을 1.25나 1로 낮춘다. 같은 Wi-Fi 휴대폰에서 Network 주소에 `?debug`를 붙이면 왼쪽 위 `render ×k · fps`로 확인할 수 있다.

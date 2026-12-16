@@ -62,11 +62,33 @@ if (result.status === 'completed' && !result.mock) {
 ```
 
 - `adFinished` 콜백만 정상 완료로 본다. 로컬 데모 광고를 실제 보상으로 오인하지 않도록 반드시 `status === 'completed' && !result.mock`을 함께 확인한다.
-- 실제 CrazyGames에서는 데모용 광고·구매 버튼을 숨긴다. 결제·자체 분석·배너·로그인 UI·리더보드는 지원하지 않는다.
+- 실제 CrazyGames에서는 데모용 광고·구매 버튼을 숨긴다. 결제(아래 자리만 있음)·자체 분석·배너·로그인 UI·리더보드는 지원하지 않는다.
+
+## 광고 제거 결제
+
+템플릿에는 '광고 제거' 상품 하나의 자리만 있다(`app.removeAds`, [구조와 계약](ARCHITECTURE.md#광고-제거)). 개발용 Mock에서는 구매·복원·중간 광고 차단까지 동작하고, CrazyGames Adapter는 결제를 아직 연결하지 않아 `unavailable`을 돌려준다.
+
+**사전 조건**(2026-12-16 [공식 문서](https://docs.crazygames.com/sdk/in-game-purchases/) 기준):
+
+- 인앱 결제는 초대받은 게임만 쓸 수 있다. CrazyGames에 먼저 문의해 승인과 Xsolla Project ID를 받는다.
+- 로그인한 사용자만 구매할 수 있다. 게스트에게는 구매 버튼을 보이지 않는다(User 모듈 연결 필요, 템플릿에는 아직 없음).
+- `SDK.user.getXsollaUserToken()`은 CrazyGames.com에서만 동작하므로 Developer Portal Preview에서 확인한다.
+- 문서는 `store.isAvailable`이 `true`일 때만 결제 흐름을 보이라고 하지만, 이 속성의 API는 문서에 없다. 연결 시 CrazyGames에 확인한다.
+- Sandbox 주문은 테스트용이다. 제출 전에 끈다.
+
+**연결 지점**(`src/services/crazygames.ts`의 `purchase()`·`entitlements()`, 타입은 `crazygames-sdk.ts`):
+
+1. 문서에 있는 API만 타입에 추가한다: `SDK.user.getXsollaUserToken()`(짧게 유효한 토큰, 쓸 때마다 새로 받음)과 `SDK.analytics.trackOrder('xsolla', order)`.
+2. `purchase(product)`: 토큰으로 Xsolla REST API의 결제 토큰 발급(`POST .../payment/item/{item_sku}`)과 결제창을 연결하고, 결제 완료가 확인될 때만 `{ status: 'completed', mock: false }`를 돌려준다. 취소·실패·timeout은 각각 `cancelled`·`error`다. 주문 상태 `done`은 `trackOrder`로 보고한다(`new`·`canceled`는 권장).
+3. `entitlements()`: Xsolla Inventory(`GET https://store.xsolla.com/api/v2/project/{projectId}/user/inventory/items`, Bearer 토큰)로 보유 상품 SKU 목록을 돌려준다. 문서가 권하는 구매 확인 방법이다.
+4. 로그인·준비 상태에 따라 `capabilities.billing`을 켠다(게스트·미승인 게임은 false). 결제창 중 일시정지·음소거, 중복 구매·pending·환불 정책을 정하고 테스트한다([실제 Adapter 도입 절차](ARCHITECTURE.md#실제-adapter-도입-절차)).
+5. `gameConfig.services.removeAdsProduct`를 Xsolla에 등록한 SKU로 바꾼다. 결제 SDK·버전·검증 결과를 [의존성](DEPENDENCIES.md)에 기록한다.
+
+연결 전까지 게임은 광고 제거 버튼을 보이지 않거나 `buy()` 결과 `unavailable`을 안내한다. 템플릿 Shell은 Mock·SDK 없는 환경에서만 테스트 버튼을 보인다.
 
 ## 저장과 제출
 
-`save`와 `settings` 모두 SDK Data API를 `StoragePort`로 연결하며, 기존 envelope·schema 검증·migration 규칙을 그대로 따른다.
+`save`·`settings`·`purchases`(구매 기록 캐시) 모두 SDK Data API를 `StoragePort`로 연결하며, 기존 envelope·schema 검증·migration 규칙을 그대로 따른다.
 Data 읽기 실패·손상·미래 버전은 원본을 덮어쓰지 않고 `localStorage`로 대체하지도 않는다(브라우저 저장소는 SDK `disabled`인 별도 호스팅 전용).
 
 1. `storagePrefix`·장면·asset을 교체하고 `npm run check`와 개발·배포 E2E를 통과시킨다. 최종 빌드는 `npm run build:crazygames`로 생성한다.
@@ -74,6 +96,7 @@ Data 읽기 실패·손상·미래 버전은 원본을 덮어쓰지 않고 `loca
 3. [Developer Portal](https://developer.crazygames.com/)에 게임을 등록하고 zip을 업로드한다.
 4. **Progress Save에서 `Yes, using the Data Module from the CrazyGames SDK`를 선택한다.** 끄면 Data API 오류로 저장 보호 상태가 된다.
 5. Preview에서 gameplay 이벤트, 계정별 저장 복원, SDK 음소거, 광고 실패 후 재개, iframe 전체 채움과 무스크롤 여부를 확인한다. Full Launch 후에는 광고 설정을 켜고 다시 확인한다.
+6. 태블릿·휴대폰에서 두 번 탭·길게 누르기로 돋보기나 텍스트 선택·메뉴가 뜨지 않는지 확인한다(`src/style.css`의 body `user-select: none`, CrazyGames 모바일 요건).
 
 - Data 저장 한도는 게임 전체 1MB다. `Store.flush()` 성공은 SDK가 쓰기 요청을 수락했다는 뜻이며 서버 동기화 완료를 보장하지는 않는다.
 - 로그인 사용자는 클라우드 동기화, 게스트는 SDK 로컬 저장소를 쓴다. Data 사용 게임은 로그인 시 플랫폼이 게임을 재로드한다.
@@ -92,4 +115,5 @@ Data 읽기 실패·손상·미래 버전은 원본을 덮어쓰지 않고 `loca
 - [Gameplay·loading·muteAudio](https://docs.crazygames.com/sdk/game/)
 - [광고 API](https://docs.crazygames.com/sdk/video-ads/) · [광고 요구사항](https://docs.crazygames.com/requirements/ads/)
 - [Data 저장](https://docs.crazygames.com/sdk/data/) · [로그인 시 재로드](https://docs.crazygames.com/sdk/user/#auth-listener)
-- [Basic / Full SDK 요구사항](https://docs.crazygames.com/requirements/technical/)
+- [Basic / Full SDK 요구사항·모바일 기술 요건](https://docs.crazygames.com/requirements/technical/)
+- [인앱 결제(Xsolla)](https://docs.crazygames.com/sdk/in-game-purchases/)

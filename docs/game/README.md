@@ -40,6 +40,13 @@ GDD·시스템 표·MVP 범위 등 별도 문서가 있다면 이 폴더에 두�
 - midgame 광고 중단점:
 - 보상형 광고 보상과 버튼 위치(보상 내용을 버튼에 명시):
 - CrazyGames Launch 단계: Basic / Full (`services.crazyGames.launch`)
+- 광고 제거 상품: 판매 여부, 상품 id(`services.removeAdsProduct`), 막는 광고(기본: 중간 광고만), 구매 버튼 위치
+
+## 게임 수치
+
+- 수치 표: `data/tuning.csv`(기획 CSV 원본 위치와 갱신 방법을 적는다)
+- 덮어쓰기: `config/tuning_overrides.json`(남아 있는 키와 이유)
+- 아트 방식: 픽셀 아트 / 고해상도 (`gameConfig.pixelArt`)
 
 ## MVP 범위와 이후
 
