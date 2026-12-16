@@ -161,7 +161,7 @@ test('asset failure keeps the game disabled and shows recovery instructions', as
   const u = ui(page);
   await page.route(gameAssetPattern, (route) => route.abort());
   await page.goto('/');
-  await expect(u.notice).toHaveAttribute('data-kind', 'loading-error');
+  await expect(u.errorOverlay).toBeVisible();
   await expect(u.play).toBeDisabled();
 });
 

@@ -31,7 +31,7 @@ export function ui(root: Page | FrameLocator) {
     storageKind: id('storage-kind'),
     /** data-state: 'ready' | 'retrying' | 'protected' | 'session-only' | 'platform-unavailable' */
     storageStatus: id('storage-status'),
-    /** data-kind: 'info' | 'loading-error'. 서비스 결과 코드(completed 등)를 그대로 포함한다. */
+    /** 잠깐 보이는 안내. 보상형 광고 결과 코드(completed 등)를 그대로 포함한다. */
     notice: id('notice'),
     pauseOverlay: id('pause-overlay'),
     errorOverlay: id('error-overlay'),
@@ -39,8 +39,11 @@ export function ui(root: Page | FrameLocator) {
     consent: id('consent'),
     outcome: id('outcome'),
     reward: id('reward'),
+    /** 설정 창 안의 광고 제거 구매 버튼과 결과(구매 결과 코드를 그대로 포함한다) */
     purchase: id('purchase'),
-    sound: id('sound'),
+    purchaseStatus: id('purchase-status'),
+    /** 설정 창 안의 Mock 서비스 조절(동의·결과 선택). 로컬 Mock에서만 보인다. */
+    mockServices: id('mock-services'),
   };
 }
 

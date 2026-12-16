@@ -11,6 +11,7 @@ export const tuningIds = [
   'player_speed',
   'star_score',
   'star_spawn_padding',
+  'reward_bonus_seconds',
 ] as const;
 export type TuningId = (typeof tuningIds)[number];
 

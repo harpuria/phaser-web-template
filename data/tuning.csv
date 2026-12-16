@@ -3,3 +3,4 @@ round_seconds,30,5,600,s,한 판 길이. ?round=초 는 이 값보다 짧게만 
 player_speed,290,50,1000,px/s,플레이어 이동 속도(안전 영역 단위)
 star_score,1,1,100,점,별 하나를 모을 때 오르는 점수
 star_spawn_padding,44,0,200,px,새 별이 나타날 때 플레이 영역 가장자리에서 띄울 거리
+reward_bonus_seconds,10,1,60,s,보상형 광고를 끝까지 보면 다음 한 판에 더하는 시간

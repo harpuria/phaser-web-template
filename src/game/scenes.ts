@@ -29,14 +29,6 @@ export class MenuScene extends Phaser.Scene {
     this.app.session.mode = 'menu';
     this.app.onState();
     background(this);
-    this.add
-      .text(cx, 140, 'YOUR NEXT GAME', {
-        fontFamily: 'monospace',
-        fontSize: '18px',
-        color: '#a3e635',
-        letterSpacing: 5,
-      })
-      .setOrigin(0.5);
     const text = this.app.text.game;
     this.add
       .text(cx, 202, text.menuTitle, {
@@ -57,9 +49,6 @@ export class MenuScene extends Phaser.Scene {
     // 더 크게 보일 때는 정수배(2/k)로 키운다: 픽셀 아트 모드(nearest)에서 소수배는 도트가 고르지 않다.
     const k = this.app.renderScale;
     const player = this.add.image(cx, 363, assetKeys.player).setScale(2 / k);
-    [cx - 120, cx + 120].forEach((x) =>
-      this.add.image(x, 363, assetKeys.star).setScale(1 / k),
-    );
     const hover = this.tweens.add({
       targets: player,
       y: 350,
@@ -94,7 +83,10 @@ export class GameScene extends Phaser.Scene {
   }
   create() {
     this.ended = false;
-    this.remaining = roundMs(this.app.data.tuning.round_seconds);
+    // 보상형 광고 보너스(`Shell`의 #reward)는 이번 판에만 쓰고 비운다.
+    const bonusMs = this.app.session.bonusSeconds * 1000;
+    this.app.session.bonusSeconds = 0;
+    this.remaining = roundMs(this.app.data.tuning.round_seconds) + bonusMs;
     this.app.session.score = 0;
     this.app.session.mode = 'playing';
     this.app.onState();
@@ -190,7 +182,8 @@ export class GameScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
       .setDepth(11);
-    // A natural break. Basic Launch is gated; SDK cooldown/unfilled errors are recoverable.
+    // 중간 광고 예시: 판이 끝난 자연스러운 쉼에서 요청한다. 광고 제거 보유 시·Basic Launch에서는 요청되지 않고,
+    // SDK 쿨다운·빈 광고(unfilled)는 결과만 돌려준다. Mock은 데모 흐름을 끊지 않도록 요청하지 않는다.
     if (!this.app.platform.isMock) void this.app.platform.midgame();
   }
   goHome() {
