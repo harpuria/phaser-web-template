@@ -54,8 +54,9 @@ export class MenuScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     // 텍스처는 렌더 배율(k)만큼 크게 불러왔으므로 1/k로 줄여 원래 크기에 맞춘다.
+    // 더 크게 보일 때는 정수배(2/k)로 키운다: 픽셀 아트 모드(nearest)에서 소수배는 도트가 고르지 않다.
     const k = this.app.renderScale;
-    const player = this.add.image(cx, 363, assetKeys.player).setScale(1.7 / k);
+    const player = this.add.image(cx, 363, assetKeys.player).setScale(2 / k);
     [cx - 120, cx + 120].forEach((x) =>
       this.add.image(x, 363, assetKeys.star).setScale(1 / k),
     );
@@ -93,12 +94,13 @@ export class GameScene extends Phaser.Scene {
   }
   create() {
     this.ended = false;
-    this.remaining = roundMs();
+    this.remaining = roundMs(this.app.data.tuning.round_seconds);
     this.app.session.score = 0;
     this.app.session.mode = 'playing';
     this.app.onState();
     background(this);
     const k = this.app.renderScale;
+    // 플레이 영역은 화면 배치(안전 영역 px)라 코드에 둔다. 게임 수치는 app.data.tuning에서 읽는다.
     this.physics.world.setBounds(46, 82, W - 92, H - 134);
     this.player = this.physics.add
       .image(W / 2, 300, assetKeys.player)
@@ -127,18 +129,21 @@ export class GameScene extends Phaser.Scene {
   }
   private collect() {
     if (this.ended) return;
+    const { star_score, star_spawn_padding: pad } = this.app.data.tuning;
     const bounds = this.physics.world.bounds;
-    this.app.session.score++;
+    this.app.session.score += star_score;
     this.star.setPosition(
-      Phaser.Math.Between(bounds.left + 44, bounds.right - 44),
-      Phaser.Math.Between(bounds.top + 38, bounds.bottom - 43),
+      Phaser.Math.Between(bounds.left + pad, bounds.right - pad),
+      Phaser.Math.Between(bounds.top + pad, bounds.bottom - pad),
     );
     this.app.audio?.sfx(assetKeys.collect);
     this.app.onState();
   }
   update(_time: number, delta: number) {
     if (this.ended) return;
-    const direction = this.controls.move(this.player).scale(290);
+    const direction = this.controls
+      .move(this.player)
+      .scale(this.app.data.tuning.player_speed);
     this.player.setVelocity(direction.x, direction.y);
     this.remaining = Math.max(0, this.remaining - delta);
     this.label.setText(
