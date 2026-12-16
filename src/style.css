@@ -88,6 +88,7 @@ button:disabled {
 
 /* 게임 카드 */
 .stage-card {
+  height: 100vh; /* dvh를 모르는 브라우저(iOS Safari 15.4 미만 등)용 */
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -260,6 +261,7 @@ kbd {
 }
 #stage:fullscreen {
   width: 100vw;
+  height: 100vh;
   height: 100dvh;
 }
 #stage:fullscreen .stage-heading,
@@ -401,4 +403,11 @@ hr {
   transition: none !important;
   animation: none !important;
   scroll-behavior: auto !important;
+}
+
+/* 개발 서버의 시작 실패 원인 표시(src/main.ts) */
+.startup-error {
+  margin: 12px;
+  white-space: pre-wrap;
+  font-size: 13px;
 }

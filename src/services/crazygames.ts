@@ -110,6 +110,8 @@ export class CrazyGamesAdapter implements PlatformAdapter {
         adError: (error) =>
           finish({
             status: [
+              'adsDisabled',
+              // 2026년 이전 SDK 이름. 같은 뜻이라 호환용으로 남긴다.
               'adsDisabledBasicLaunch',
               'unfilled',
               'adblock',

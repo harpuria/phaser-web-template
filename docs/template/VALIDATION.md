@@ -1,5 +1,17 @@
 # 검증 기록
 
+## 0.5.0 · 코드·문서 검토 반영 — 2026-12-16 · Linux x64 · Node 22.23.5
+
+| 검사                                     | 결과                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------- |
+| `npm ci` + `npm run check`               | ESLint, Prettier, 단위 101개, TypeScript, CrazyGames·standalone 빌드 통과 |
+| 문서 링크·앵커 검사(스크립트)            | 깨진 링크·앵커 없음                                                       |
+| CI `check`·`older-node` (GitHub Actions) | PR에서 실행. 결과는 PR의 checks에 남는다                                  |
+
+- 로컬에서는 Playwright 브라우저를 내려받지 못해 E2E(`test:e2e`, `E2E_PREVIEW=1`, standalone)를 실행하지 않았다. E2E 검사 파일의 선택자 정리는 CI의 세 엔진 E2E로 확인한다.
+- #12·#13(필수 보완·데모 축소)의 E2E도 이 PR의 CI가 함께 실행한다.
+- 미검증: `npm run test:sdk`, macOS, 실기기.
+
 ## 미배포 · dev-tools 갱신(#11) — 2026-12-06 · GitHub Actions · Node 26
 
 | 검사                                            | 결과                                                                      |

@@ -4,7 +4,7 @@ Phaser로 데스크톱·모바일 웹 게임을 만들기 위한 스타터 템�
 저장·설정·오디오·일시정지·입력·전체화면 등 웹 게임마다 반복되는 기반 기능을 미리 구현했다.
 CrazyGames SDK v3(초기화·플레이 이벤트·광고·클라우드 저장)도 바로 쓸 수 있게 연동했다.
 
-**Phaser 4.2.1 · TypeScript · Vite · 템플릿 0.4.0** — 버전과 선정 이유는 [의존성](docs/DEPENDENCIES.md)에 정리했다.
+**Phaser 4.2.1 · TypeScript · Vite · 템플릿 0.5.0** — 버전과 선정 이유는 [의존성](docs/DEPENDENCIES.md)에 정리했다.
 
 ## 실행하기
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-- **접속**: 터미널의 Local 주소(기본 `http://localhost:5173`)로 연다. 같은 Wi-Fi 휴대폰에서는 Network 주소를 사용한다.
+- **접속**: 터미널의 Local 주소(기본 `http://localhost:5173`)로 연다. 같은 Wi-Fi 휴대폰에서는 Network 주소를 사용한다. 개발 서버는 휴대폰 확인을 위해 같은 네트워크에 열리므로, 카페 등 공용 Wi-Fi에서는 `npx vite --mode crazygames`처럼 `--host` 없이 실행한다.
 - **데모**: `플레이 시작`을 누르면 30초 별 모으기 예제가 시작된다. 방향키·WASD·게임패드나 화면 터치(누른 방향)로 움직인다.
 - **개발 모드**: 기본값은 CrazyGames다. SDK 없이 개발하거나 오프라인 환경에서는 `npm run dev:standalone`을 쓴다.
 - **화면 배치**: 단독 탭과 iframe(CrazyGames·itch.io) 모두 게임 카드가 창 전체를 채우고 페이지가 스크롤되지 않는다.

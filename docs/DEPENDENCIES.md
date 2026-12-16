@@ -1,6 +1,6 @@
 # 의존성과 출처
 
-확인일: npm 의존성 2026-11-04(`@types/node`·ESLint·typescript-eslint 2026-12-02), CI action 2026-10-07, CrazyGames SDK 2026-10-21. 전이 의존성은 `package-lock.json` 기준이다.
+확인일: npm 의존성 2026-11-04(`@types/node`·ESLint·typescript-eslint 2026-12-02, Vite·Vitest·Prettier·Playwright 2026-12-06), CI action 2026-10-07, CrazyGames SDK 2026-10-21(광고 오류 코드 2026-12-16). 전이 의존성은 `package-lock.json` 기준이다.
 
 | 구성                 | 고정 버전            | 라이선스                   | 역할                  |
 | -------------------- | -------------------- | -------------------------- | --------------------- |
@@ -19,6 +19,7 @@
 
 - **npm 의존성**: 런타임 의존성은 Phaser 하나뿐이며 나머지는 `devDependencies`다.
 - **CrazyGames SDK**: 외부 스크립트(`https://sdk.crazygames.com/crazygames-sdk-v3.js`)로 로드하므로 npm·lockfile 변경은 없다. 공급자가 직접 갱신하는 v3 endpoint이므로 버전이 바뀌면 Preview에서 재검증한다.
+- **광고 오류 코드 확인(2026-12-16)**: [Video ads 공식 문서](https://docs.crazygames.com/sdk/video-ads/)의 `adError` 코드는 `adsDisabled`·`unfilled`·`adblock`·`adCooldown`·`other`다. `adsDisabled`가 예전 `adsDisabledBasicLaunch`를 대체했으므로 Adapter는 두 이름을 모두 `unavailable`로 처리한다.
 - **SDK 확인 기록(2026-10-21)**: v3 endpoint 유지와 실행 버전 **3.8.0**을 확인했다([검증 기록](template/VALIDATION.md), [SDK 공식 문서](https://docs.crazygames.com/sdk/intro/), [Developer Terms](https://files.crazygames.com/documents/developer_terms_20250818.pdf)).
   - 당시 식별값(버전 고정·무결성 강제 아님): `Last-Modified` `2026-10-12T07:32:41Z`, SHA-256 `d4c44671cafbb694a0fd054078303242681bdf1b5908d6fb9f766d1de3f25911`
 - **Node.js와 CI**: 지원 범위는 `^22.13.0 || ^24.0.0 || >=26.0.0`, 권장 버전은 `.nvmrc`의 26(Active LTS)이다. CI는 `.nvmrc`(26)에서 `check`와 세 엔진 E2E를, Node 22.13.0과 24에서 `npm ci --engine-strict` 후 `npm run check`를 실행하며 `actions/checkout`·`setup-node`·`upload-artifact` 모두 v7을 사용한다.

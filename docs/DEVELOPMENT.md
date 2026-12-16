@@ -17,7 +17,7 @@
 | 7    | `src/game/scenes.ts`                        | 내 게임 장면으로 교체한다(장면별 파일 분리 가능)                                                                                                              |
 | 8    | `src/main.ts`                               | `scene` 목록에 내 장면을 등록한다(`Boot`, `Preload`는 맨 앞 유지)                                                                                             |
 | 9    | `src/ui/Shell.ts`                           | HTML 메뉴·HUD를 교체하거나 삭제한다(아래 참고). `src/ui/system.ts`는 유지한다                                                                                 |
-| 10   | `tests/e2e/`                                | `demo.spec.ts`와 `ui.ts`(ID·asset 경로·저장 키)를 새 게임에 맞추고 `contract`·`crazygames`·`embed` 테스트는 유지한다                                          |
+| 10   | `tests/e2e/`                                | `demo.spec.ts`를 내 게임 검사로 바꾸고 `ui.ts`의 테스트 계약(ID·`quickRound`·asset 경로·저장 키)을 맞춘다(아래 [E2E 테스트 계약](#e2e-테스트-계약))           |
 
 **Shell을 교체·삭제할 때**:
 
@@ -64,19 +64,25 @@ export class MyGame extends Phaser.Scene {
   }
   create() {
     centerSafeArea(this, gameConfig.width, gameConfig.height); // 화면 크기와 전체화면 참고
+    // 시작 위치는 화면 배치(안전 영역 px)라 코드에 둔다.
     this.player = this.physics.add
-      .image(100, 100, assetKeys.player)
-      .setScale(1 / this.app.renderScale); // 렌더 배율만큼 크게 불러온 텍스처
+      .image(gameConfig.width / 2, gameConfig.height / 2, assetKeys.player)
+      .setScale(1); // 픽셀 아트 PNG는 원본 크기 그대로(정수배만 허용)
     this.controls = new MoveInput(this);
     this.app.audio?.playMusic(assetKeys.music);
     if (this.app.pause.paused) this.scene.pause(); // 일시정지 중에 시작된 경우
   }
   update() {
-    const v = this.controls.move(this.player).scale(200);
+    // 속도는 data/tuning.csv의 player_speed 행에서 읽는다.
+    const v = this.controls
+      .move(this.player)
+      .scale(this.app.data.tuning.player_speed);
     this.player.setVelocity(v.x, v.y);
   }
 }
 ```
+
+위 예시는 기본값(`pixelArt: true`)의 픽셀 아트 PNG 기준이다. 데모(`src/game/assets.ts`)처럼 SVG나 고해상도 PNG를 쓰면 텍스처를 `k`배로 불러오므로 `setScale(1 / this.app.renderScale)`로 줄인다([asset 추가](#asset-추가)).
 
 장면 전환은 `transition(this, 'Result', this.app.transitionMs)`를 쓴다. 중복 전환을 막고, 움직임 줄이기 설정 시 페이드를 생략한다.
 
@@ -233,7 +239,7 @@ this.add.text(x, y, this.app.text.game.menuTitle, style);
 ## 디버그와 오류
 
 - 개발 서버에서 `?debug`를 붙이면 Arcade 물리 충돌 영역과 렌더 배율·FPS가 보인다(배포 빌드에서는 무시).
-- `?round=5`로 예제 판 길이를 5초로 줄일 수 있다(E2E용). 보상·랭킹에 영향을 주는 조정값은 `import.meta.env.DEV`일 때만 읽게 제한한다.
+- `?round=5`로 예제 판 길이를 5초로 줄일 수 있다. E2E 테스트 계약이라 배포 빌드에서도 읽는다(판을 줄이기만 한다). 보상·랭킹을 늘릴 수 있는 조정값을 새로 만들면 `import.meta.env.DEV`일 때만 읽는다.
 - 예기치 않은 예외와 Promise 거부는 `app.fail(message)`로 처리한다. 첫 오류를 유지한 채 플레이·오디오·SDK gameplay·입력·자동 저장을 멈추고 새로고침 안내를 띄운다.
 - 광고·SDK·브라우저 확장 등 다른 origin 스크립트 오류는 콘솔 경고(`[External error ignored]`)만 남기고 게임을 멈추지 않는다([구조와 계약](ARCHITECTURE.md#시작과-정리)).
 
@@ -254,6 +260,17 @@ this.add.text(x, y, this.app.text.game.menuTitle, style);
 - **CI**: `check`, 개발·배포 E2E, `standalone` 테스트를 자동 실행하며 실패 시 trace·스크린샷을 보관한다. 공식 CDN 테스트는 `workflow_dispatch`의 `sdk_smoke`로 수동 실행한다([SDK 안내](CRAZYGAMES.md#검증-범위와-공식-문서)).
 - **테스트 파일**: `contract`(저장 보호·asset 실패·오류 정지·전체화면), `crazygames`(SDK 경계), `embed`(iframe·단독 탭 배치), `responsive`(화면 크기별 배치), `demo`(예제 흐름·광고·언어)로 나뉘며 요소는 `ui.ts` ID로 찾는다.
 - **브라우저 한계**: 공통 흐름은 Chromium·Firefox·WebKit에서 돌리고, CDP 터치(`tests/e2e/touch.ts`)는 Pixel 7 전용이다. WebKit·모바일 에뮬레이션은 실제 Safari·실기기 검증을 대체하지 못한다.
+
+### E2E 테스트 계약
+
+공통 검사(`contract`·`crazygames`·`embed`·`responsive`, `tests/standalone/`, `tests/sdk/`)는 요소를 `tests/e2e/ui.ts`로만 찾고, 데모가 아닌 아래 약속에 기대어 돈다. 데모를 내 게임으로 바꿀 때 이 약속을 지키면 공통 검사를 고치지 않고 쓸 수 있다.
+
+1. **요소 ID**: `ui.ts`의 ID를 새 UI에 맞춘다. 검사 파일에는 `#id`를 직접 쓰지 않는다.
+2. **플레이 흐름**: `play`를 누르면 `mode`(`#mode-label`)가 `PLAYING`, 판이 끝나면 `RESULT`가 되고 `rounds`가 1 늘어난다.
+3. **짧은 판**: `quickRound(초)` 주소로 열면 그 시간 안에 판이 끝난다. 데모는 `?round=초`(`roundMs`)로 구현했고 배포 빌드 검사(`E2E_PREVIEW=1`)도 쓰므로 배포 빌드에서도 읽는다. 판 길이가 없는 게임은 `quickRound`가 같은 효과를 내는 주소를 돌려주도록 바꾼다.
+4. **쓰지 않는 기능**: 보상형 광고·광고 제거 버튼을 지웠다면 `crazygames.spec.ts`와 `tests/sdk/`에서 그 버튼(`reward`·`purchase`)을 쓰는 검사를 함께 지운다. 검사를 통과시키려고 기대값을 느슨하게 바꾸지 않는다.
+
+`demo.spec.ts`는 데모 흐름(점수·보상 보너스·언어)만 보는 예시라 내 게임 검사로 교체한다.
 
 실제 iPhone·Android에서는 아래 항목을 직접 확인하고 기기·OS·브라우저·결과를 기록한다.
 

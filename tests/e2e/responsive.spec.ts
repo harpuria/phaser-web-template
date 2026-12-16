@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { disableSdk } from './platform-fixtures';
+import { ui } from './ui';
 
 // [name, width, height, touch]. 화면 크기만 바꾸면 되므로 desktop 프로젝트에서만 실행한다.
 const viewports = [
@@ -25,10 +26,10 @@ for (const [name, width, height, touch] of viewports) {
     const page = await context.newPage();
     await disableSdk(page);
     await page.goto('/');
-    const play = page.locator('#play');
+    const play = ui(page).play;
     await expect(play).toBeEnabled();
     await play.click();
-    await expect(page.locator('#mode-label')).toHaveText('PLAYING');
+    await expect(ui(page).mode).toHaveText('PLAYING');
 
     const layout = await page.evaluate(() => {
       const canvas = document.querySelector<HTMLCanvasElement>('#game canvas')!;
@@ -56,10 +57,10 @@ for (const [name, width, height, touch] of viewports) {
       };
     });
     const renderScale = Number(
-      await page.locator('#game').getAttribute('data-render-scale'),
+      await ui(page).game.getAttribute('data-render-scale'),
     );
     const pixelArt =
-      (await page.locator('#game').getAttribute('data-pixel-art')) === 'true';
+      (await ui(page).game.getAttribute('data-pixel-art')) === 'true';
     expect(renderScale).toBeGreaterThanOrEqual(1);
     expect(renderScale).toBeLessThanOrEqual(touch && !pixelArt ? 1.5 : 2);
     if (pixelArt) expect(Number.isInteger(renderScale)).toBe(true);

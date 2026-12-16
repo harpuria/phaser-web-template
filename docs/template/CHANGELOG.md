@@ -1,6 +1,19 @@
 # 변경 기록
 
-## 미배포 — 2026-12-16
+## 0.5.0 — 2026-12-16
+
+0.4.0 이후 변경을 함께 배포합니다. 아래 날짜별 항목이 모두 0.5.0에 포함됩니다. 호환성이 깨지는 변경(`pixelArt` 기본값, `PlatformAdapter.entitlements()` 필수, `roundMs()` 인자, `gameConfig.layout` 삭제)은 [적용 절차](APPLYING.md#버전별-업그레이드-참고)를 따른다.
+
+### 2026-12-16 코드·문서 검토 반영
+
+- **E2E 테스트 계약**: 공통 검사(`contract`·`crazygames`·`embed`·`responsive`·standalone·sdk)가 `#id`·`?round=`를 직접 쓰지 않고 `tests/e2e/ui.ts`(`ui()`·`quickRound()`)만 거치도록 바꿈. 게임이 지켜야 할 약속(ID·플레이 흐름·짧은 판)을 `ui.ts`와 DEVELOPMENT.md에 정리. `?round=`는 배포 빌드 검사도 쓰는 계약이라 배포 빌드에서도 읽는다고 문서를 바로잡음.
+- **CrazyGames 광고 오류 코드**: 공식 문서의 `adsDisabled`(예전 `adsDisabledBasicLaunch` 대체)를 `unavailable`로 처리. 예전 이름도 유지.
+- **코드 지도**: `docs/CODE_MAP.md` 추가(ARCHITECTURE의 파일 안내를 옮기고 테스트·설정 파일을 보탬). AGENTS.md에서 먼저 읽도록 안내.
+- **문서 예제**: 새 장면 예제를 픽셀 아트 PNG(`setScale(1)`)와 `app.data.tuning.player_speed` 기준으로 고침. SVG·고해상도는 `1/k` 축소라고 구분.
+- **시작 실패**: 개발 서버에서는 시작 실패 원인(수치 표 검증 문제 목록 등)을 화면에도 표시. `App` 생성 실패 시 SDK 연결 정리.
+- **기타**: `100dvh` 앞에 `100vh` 대체값, 설정 슬라이더는 값이 정해질 때(`change`)만 저장, `theme-color`를 배경색과 맞춤, ESLint 경계(`config/game` 포함)·Esc 입력 범위 설명, CRAZYGAMES.md의 데모 버튼 설명, DEPENDENCIES.md 확인일, `.env.example` 예시 표시, README 공용 Wi-Fi 안내, REVIEW.md에 이력 문서 표시.
+
+### 2026-12-16 필수 보완과 데모 축소
 
 첫 게임 전 필수 보완 4가지와 데모 축소.
 
@@ -11,12 +24,12 @@
 - **광고 제거 자리**: `PlatformAdapter.entitlements()`, `PlatformServices.adFree`(보유 시 midgame만 `unavailable`, 보상형 유지), `src/services/removeAds.ts`(`app.removeAds`: `buy`·`restore`·`owned`, 구매 기록 캐시 `:purchases`, Mock은 저장 안 함). `gameConfig.services.removeAdsProduct`. CrazyGames는 미연결(`unavailable`), 사전 조건·연결 지점은 CRAZYGAMES.md. 데모 구매 버튼은 광고 제거 구매로 변경.
 - **모바일 CSS**: body `user-select: none`(접두사 포함)과 `-webkit-touch-callout: none`. embed E2E에서 확인.
 
-## 미배포 — 2026-12-02
+### 2026-12-02
 
 - 권장 Node를 26(Active LTS)으로 상향: `.nvmrc` 26, `@types/node` 26.6.11, Dependabot `@types/node` 제외 범위 `>=27`. CI는 `.nvmrc`(26)에서 전체 검사, Node 22.13.0·24에서 `npm run check`.
 - `npm audit` 10건(critical 1, moderate 9, 모두 개발 도구) 해소: ESLint 10.16.0, typescript-eslint 8.74.0으로 올려 `minimatch` 11.0.10·`cross-spawn` 7.1.2로 갱신.
 
-## 미배포 — 2026-11-05
+### 2026-11-05
 
 - Dependabot이 `@types/node`를 `.nvmrc`의 Node major(24)보다 높은 버전으로 제안하지 않도록 제외 규칙 추가. 0.4.0 설정이 `@types/node` 26으로의 PR을 만든 누락을 수정.
 
