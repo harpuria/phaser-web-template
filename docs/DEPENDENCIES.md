@@ -20,7 +20,7 @@
 - **npm 의존성**: 런타임 의존성은 Phaser 하나뿐이며 나머지는 `devDependencies`다.
 - **CrazyGames SDK**: 외부 스크립트(`https://sdk.crazygames.com/crazygames-sdk-v3.js`)로 로드하므로 npm·lockfile 변경은 없다. 공급자가 직접 갱신하는 v3 endpoint이므로 버전이 바뀌면 Preview에서 재검증한다.
 - **광고 오류 코드 확인(2026-12-16)**: [Video ads 공식 문서](https://docs.crazygames.com/sdk/video-ads/)의 `adError` 코드는 `adsDisabled`·`unfilled`·`adblock`·`adCooldown`·`other`다. `adsDisabled`가 예전 `adsDisabledBasicLaunch`를 대체했으므로 Adapter는 두 이름을 모두 `unavailable`로 처리한다.
-- **SDK 확인 기록(2026-10-21)**: v3 endpoint 유지와 실행 버전 **3.8.0**을 확인했다([검증 기록](template/VALIDATION.md), [SDK 공식 문서](https://docs.crazygames.com/sdk/intro/), [Developer Terms](https://files.crazygames.com/documents/developer_terms_20250818.pdf)).
+- **SDK 확인 기록(2026-10-21)**: v3 endpoint 유지와 실행 버전 **3.8.0**을 확인했다([SDK 공식 문서](https://docs.crazygames.com/sdk/intro/), [Developer Terms](https://files.crazygames.com/documents/developer_terms_20250818.pdf)).
   - 당시 식별값(버전 고정·무결성 강제 아님): `Last-Modified` `2026-10-12T07:32:41Z`, SHA-256 `d4c44671cafbb694a0fd054078303242681bdf1b5908d6fb9f766d1de3f25911`
 - **Node.js와 CI**: 지원 범위는 `^22.13.0 || ^24.0.0 || >=26.0.0`, 권장 버전은 `.nvmrc`의 26(Active LTS)이다. CI는 `.nvmrc`(26)에서 `check`와 세 엔진 E2E를, Node 22.13.0과 24에서 `npm ci --engine-strict` 후 `npm run check`를 실행하며 `actions/checkout`·`setup-node`·`upload-artifact` 모두 v7을 사용한다.
 
@@ -57,7 +57,7 @@
 - `npm audit --omit=dev`는 0건이다. 전체 `npm audit`의 moderate 1건(GHSA-g3hv-75wg-m249)은 ESLint 계열 개발 도구의 `minimatch@10.2.6`에서 발생하며 상위 패키지가 `minimatch@11`을 허용하면 해소된다(`npm audit fix --force`는 ESLint를 깨뜨리므로 금지). 2026-12-02에 해소했다(위 항목).
 - lockfile은 npm 11(당시 Node 24, 현재 Node 26)로 갱신한다(npm 10은 optional 패키지의 `libc` 필드를 삭제해 불필요한 diff 생성).
 - Playwright 갱신 시 브라우저 버전도 바뀌므로 새 환경에서는 `npx playwright install chromium firefox webkit`을 다시 실행한다.
-- `.github/dependabot.yml`이 npm과 GitHub Actions를 월 1회 PR로 제안한다. 병합 전에 이 표와 [검증 기록](template/VALIDATION.md)을 갱신한다.
+- `.github/dependabot.yml`이 npm과 GitHub Actions를 월 1회 PR로 제안한다. 병합 전에 아래 [업데이트 절차](#업데이트-절차)대로 검사하고 이 표를 갱신한다.
 
 ## Phaser 선택 근거
 
@@ -66,7 +66,7 @@
 
 ## Asset과 서비스
 
-- `public/assets/demo/`의 SVG와 `public/favicon.svg`는 직접 제작한 벡터 이미지다. WAV 효과음은 사인파로 합성했고, 외부 이미지·음원·폰트 없이 시스템 폰트를 쓴다.
+- `public/assets/demo/`의 SVG와 `public/favicon.svg`는 직접 제작한 벡터 이미지다. 효과음(WAV)과 배경음은 사인파로 합성했고 배경음은 Ogg Vorbis와 AAC(m4a)로 압축해 두었다. 외부 이미지·음원·폰트 없이 시스템 폰트를 쓴다.
 - CrazyGames SDK는 `sdk.crazygames.com`에서 로드하며 활성 환경의 플랫폼 이벤트·광고·Data 저장을 처리한다. 별도 결제·분석 SDK는 없다([CrazyGames 안내](CRAZYGAMES.md)).
 - 파생 게임은 실제 사용하는 의존성·asset의 라이선스 고지와 SDK 약관을 직접 관리해야 한다.
 
@@ -75,4 +75,4 @@
 1. 공식 changelog와 Node 지원 범위를 확인한다.
 2. 정확한 버전으로 설치하고 `package-lock.json`을 함께 커밋한다.
 3. `npm run check`, `npm run test:e2e`, `E2E_PREVIEW=1 npm run test:e2e`를 실행한다.
-4. 이 표와 [검증 기록](template/VALIDATION.md)을 갱신한다.
+4. 이 표를 갱신하고, 실행한 검사와 결과는 PR 설명에 남긴다(파생 게임은 `docs/game/`에 기록).

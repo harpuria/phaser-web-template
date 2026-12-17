@@ -123,6 +123,7 @@ load.bitmapFont('pixel', 'pixel.png', 'pixel.xml');
 
 - **렌더 배율(k)**: 고해상도 선명도를 위해 게임을 `k`배로 그린다(아래 [렌더 배율](#렌더-배율)). SVG는 크기에 `k`를 곱해 불러오고, PNG는 `@2x` 원본을 쓴 뒤 장면에서 `setScale(1 / k)`로 줄인다. 물리 충돌 크기는 텍스처 픽셀 기준이므로 `setCircle(r * k)`처럼 `k`를 곱한다.
 - **픽셀 아트**(`gameConfig.pixelArt = true`, 기본값): PNG를 원본 크기로 불러와 `setScale(1)`로 쓰고, 크게 보일 때는 2·3 같은 정수배로만 키운다. `k`가 정수라 `@2x` 파일이 필요 없고 도트 크기가 고르다([렌더 배율](#렌더-배율)). 고해상도 일러스트 게임은 `false`로 바꾼다.
+- **소리 포맷**: 배경음처럼 긴 소리는 압축해서 넣는다. Safari(iOS 포함)는 Ogg를 못 읽을 수 있으므로 `load.audio(key, ['bgm.ogg', 'bgm.m4a'])`처럼 Ogg와 AAC(m4a)를 함께 두면 Phaser가 재생 가능한 첫 파일을 고른다. 0.2초 안팎의 짧은 효과음은 WAV도 괜찮다. AAC는 1024샘플 단위로 저장해 남는 길이만큼 끝에 무음이 붙으므로, 반복 재생 배경음의 m4a는 샘플 수(길이×표본화율)가 1024의 배수가 되게 만든다. 데모의 4초 곡은 32kHz로 128,000샘플이다(`ffmpeg -i bgm.wav -ar 32000 -c:a aac -b:a 32k bgm.m4a`, `ffmpeg -i bgm.wav -c:a libvorbis -q:a 4 bgm.ogg`).
 - 웹 글꼴을 Phaser 텍스트에 쓰면 로드 전에 그려질 수 있다. `document.fonts.load('16px MyFont')` 완료 후 장면을 시작하거나 bitmap font를 쓴다.
 - 필수 asset 중 하나라도 불러오지 못하면 `Preload`가 다음 장면으로 넘어가지 않고 오류 안내를 띄운다.
 

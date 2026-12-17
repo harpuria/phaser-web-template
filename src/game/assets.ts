@@ -20,5 +20,6 @@ export function queueAssets(load: Phaser.Loader.LoaderPlugin, k = 1) {
   load.svg(assetKeys.player, 'player.svg', { width: 52 * k, height: 52 * k });
   load.svg(assetKeys.star, 'star.svg', { width: 36 * k, height: 36 * k });
   load.audio(assetKeys.collect, 'collect.wav');
-  load.audio(assetKeys.music, 'music.wav');
+  // 배경음처럼 긴 소리는 압축해 둔다. 브라우저가 재생할 수 있는 첫 파일을 고르므로 Ogg를 못 읽는 Safari는 m4a(AAC)를 받는다.
+  load.audio(assetKeys.music, ['music.ogg', 'music.m4a']);
 }
