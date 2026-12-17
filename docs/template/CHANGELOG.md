@@ -1,5 +1,12 @@
 # 변경 기록
 
+## 다음 버전(미배포)
+
+### 2026-12-17 지난 점검 기록 삭제와 데모 배경음 압축
+
+- **점검 기록 삭제**: 반영이 끝난 과거 이력 `docs/template/REVIEW.md`·`VALIDATION.md`를 지움. 남은 이력은 이 변경 기록에 있다. README·DEPENDENCIES.md의 링크를 정리하고, 의존성 갱신 때 검사 결과는 PR 설명에(파생 게임은 `docs/game/`에) 남기도록 바꿈.
+- **데모 배경음 압축**: `music.wav`(176KB, 무압축)를 `music.ogg`(Ogg Vorbis, 약 9KB)와 `music.m4a`(AAC 32kHz, 약 17KB)로 바꾸고 `load.audio(key, [ogg, m4a])`로 불러옴. Ogg를 못 읽는 Safari는 m4a를 받는다. 짧은 `collect.wav`(8KB)는 그대로 둠. DEVELOPMENT.md에 소리 포맷 안내 추가.
+
 ## 0.5.0 — 2026-12-16
 
 0.4.0 이후 변경을 함께 배포합니다. 아래 날짜별 항목이 모두 0.5.0에 포함됩니다. 호환성이 깨지는 변경(`pixelArt` 기본값, `PlatformAdapter.entitlements()` 필수, `roundMs()` 인자, `gameConfig.layout` 삭제)은 [적용 절차](APPLYING.md#버전별-업그레이드-참고)를 따른다.

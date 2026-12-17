@@ -73,12 +73,12 @@ npm run test:sdk                # 공식 CDN SDK local 테스트(외부 네트�
 
 ## 문서
 
-| 문서                                                                                                                 | 설명                                             |
-| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| [게임 문서](docs/game/README.md)                                                                                     | 파생 게임의 기획·결정 기록(게임 작업 전 작성)    |
-| [개발 안내](docs/DEVELOPMENT.md)                                                                                     | 데모 교체, 장면·asset·저장·입력, 배포, 문제 해결 |
-| [구조와 계약](docs/ARCHITECTURE.md)                                                                                  | `core/`·`services/`·`app.ts` 수정 전 설계 규칙   |
-| [의존성](docs/DEPENDENCIES.md)                                                                                       | 패키지 버전, 선정 이유, 라이선스                 |
-| [CrazyGames SDK](docs/CRAZYGAMES.md)                                                                                 | CrazyGames 설정, 광고·저장 연동, 제출 전 확인    |
-| [적용 절차](docs/template/APPLYING.md)                                                                               | 새 프로젝트 생성 및 템플릿 업데이트 반영         |
-| [변경 기록](docs/template/CHANGELOG.md) · [검증 기록](docs/template/VALIDATION.md) · [점검](docs/template/REVIEW.md) | 템플릿 자체의 변경·검증·점검 이력                |
+| 문서                                    | 설명                                             |
+| --------------------------------------- | ------------------------------------------------ |
+| [게임 문서](docs/game/README.md)        | 파생 게임의 기획·결정 기록(게임 작업 전 작성)    |
+| [개발 안내](docs/DEVELOPMENT.md)        | 데모 교체, 장면·asset·저장·입력, 배포, 문제 해결 |
+| [구조와 계약](docs/ARCHITECTURE.md)     | `core/`·`services/`·`app.ts` 수정 전 설계 규칙   |
+| [의존성](docs/DEPENDENCIES.md)          | 패키지 버전, 선정 이유, 라이선스                 |
+| [CrazyGames SDK](docs/CRAZYGAMES.md)    | CrazyGames 설정, 광고·저장 연동, 제출 전 확인    |
+| [적용 절차](docs/template/APPLYING.md)  | 새 프로젝트 생성 및 템플릿 업데이트 반영         |
+| [변경 기록](docs/template/CHANGELOG.md) | 템플릿 자체의 변경 이력                          |
