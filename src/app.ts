@@ -17,6 +17,13 @@ import {
   type Purchases,
 } from './services/removeAds';
 
+/** 저장 키. 비동기 저장소(앱인토스)는 시작 전에 이 키들을 미리 읽는다(`main.ts` → `createPlatform`). */
+export const storageKeys = {
+  save: `${gameConfig.storagePrefix}:save`,
+  settings: `${gameConfig.storagePrefix}:settings`,
+  purchases: `${gameConfig.storagePrefix}:purchases`,
+} as const;
+
 export class App {
   readonly save: Store<Progress>;
   readonly settings: Store<Settings>;
@@ -82,24 +89,22 @@ export class App {
   private cleanup: (() => void)[] = [];
   private playing = false;
   private settingsListeners = new Set<(settings: Readonly<Settings>) => void>();
+  private storage: PlatformContext['storage'];
 
   constructor(context: PlatformContext) {
     this.platform = context.platform;
+    this.storage = context.storage;
     this.storageKind = context.storageKind;
     this.platformWarning = context.warning;
-    this.save = new Store(
-      context.storage,
-      `${gameConfig.storagePrefix}:save`,
-      progressSchema,
-    );
+    this.save = new Store(context.storage, storageKeys.save, progressSchema);
     this.settings = new Store(
       context.storage,
-      `${gameConfig.storagePrefix}:settings`,
+      storageKeys.settings,
       settingsSchema(matchMedia('(prefers-reduced-motion: reduce)').matches),
     );
     this.purchases = new Store(
       context.storage,
-      `${gameConfig.storagePrefix}:purchases`,
+      storageKeys.purchases,
       purchasesSchema,
     );
     this.removeAds = new RemoveAds(
@@ -174,6 +179,29 @@ export class App {
     this.settings.flush();
     this.purchases.flush();
     this.onState();
+  }
+  /**
+   * 저장을 마치고 게임 화면을 닫는다(앱인토스). 닫을 수 없는 환경(웹)이면 아무것도 하지 않고 false.
+   * 비동기 저장소는 쓰기가 끝나기를 최대 `exitSaveWaitMs`까지 기다린다.
+   */
+  async exit(exitSaveWaitMs = 3_000): Promise<boolean> {
+    if (!this.platform.canExit) return false;
+    this.flush();
+    const written = this.storage?.whenWritten?.();
+    if (written) {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      await Promise.race([
+        written.catch(() => false),
+        new Promise((resolve) => (timer = setTimeout(resolve, exitSaveWaitMs))),
+      ]);
+      clearTimeout(timer);
+    }
+    try {
+      return await this.platform.exit();
+    } catch (error) {
+      console.warn('[Exit]', error);
+      return false;
+    }
   }
   get transitionMs() {
     return this.settings.data.reducedMotion ? 0 : gameConfig.transitionMs;

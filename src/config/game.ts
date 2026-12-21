@@ -46,5 +46,15 @@ export const gameConfig = {
       /** Full Launch 승인 후 'full'로 변경. local 환경은 데모 광고를 허용한다. */
       launch: 'basic' as 'basic' | 'full',
     },
+    appsInToss: {
+      enabled: platform === 'appsintoss',
+      /**
+       * 앱인토스 콘솔에서 만든 광고 그룹 ID. 빈 문자열이면 그 광고를 쓰지 않는다.
+       * 개발 중에는 공식 테스트 ID(`ait-ad-test-…`)를 쓰고, 출시 전에 콘솔의 실제 ID로 바꾼다.
+       * 테스트 ID의 광고 완료는 `mock: true`라 저장하는 보상에 쓰이지 않는다.
+       */
+      rewardedAdGroupId: 'ait-ad-test-rewarded-id',
+      midgameAdGroupId: 'ait-ad-test-interstitial-id',
+    },
   },
 } as const;

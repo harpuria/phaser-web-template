@@ -2,6 +2,15 @@
 
 ## 다음 버전(미배포)
 
+### 2026-12-21 앱인토스 빌드 대상 추가
+
+- **세 번째 배포 대상**: `appsintoss`(`npm run dev:appsintoss`, `npm run build:appsintoss` = `vite build --mode appsintoss && ait build`). `apps-in-toss.config.ts`(SDK 3.x 형식), 의존성 `@apps-in-toss/web-framework` 3.13.0, `*.ait`를 `.gitignore`에 추가. 사용법은 `docs/APPSINTOSS.md`.
+- **대상별 번들 분리**: `bootstrap.ts`가 빌드 상수 `import.meta.env.VITE_PLATFORM`으로 분기해 CrazyGames·standalone 번들에는 토스 SDK가, 앱인토스·standalone 번들에는 CrazyGames 로더가 들어가지 않는다(standalone 번들에서 CrazyGames 로더도 빠짐). `npm run build:verify`가 세 대상을 빌드하고 `scripts/verify-platform-builds.mjs`로 확인한다. CrazyGames 초기화는 `createCrazyGamesPlatform()`으로 분리해 내보냄(`createPlatform(options, initialize)` 호출은 그대로 동작).
+- **비동기 저장소**: `AppsInTossStorage`가 시작 전에 저장 키(`src/app.ts`의 `storageKeys`)를 모두 읽고, 쓰기를 직렬 큐로 보낸다. 실패한 쓰기는 다시 보내고 다음 저장에서 한 번 실패로 알린다. 저장 키는 토스 사용자 키(`User.getAnonymousKey`)로 나뉘며, 사용자 키·저장값을 받지 못하면 저장 불가로 시작해 원본을 덮어쓰지 않는다. `StoragePort.whenWritten?()` 추가.
+- **뒤로가기·종료·Safe Area**: `PlatformAdapter`에 선택 메서드 `listenBack`·`exit`·`listenSafeArea`, `PlatformServices`에 `handlesBack`·`canExit`·`exit()`·`listenSafeArea()`, `App.exit()`(저장 후 화면 닫기) 추가. `SystemUi`가 `core/backNavigation.ts` 순서(대화창 닫기 → 일시정지 → 종료 확인)로 뒤로가기를 처리하고 종료 확인 창 `#exit-dialog`를 만든다. Safe Area는 `--safe-area-*` CSS 변수로 두고 CSS는 변수가 없으면 `env(safe-area-inset-*)`를 쓴다(웹 대상 동작 같음). 앱인토스에서는 오른쪽 위 닫기 버튼 자리를 비우고 웹 전체화면 버튼을 숨긴다.
+- **토스 광고**: `AppsInTossAdapter`가 보상형·전면 광고를 미리 불러오고 보여 준 뒤 다시 불러온다. 보상형은 `userEarnedReward`를 받은 경우에만 `completed`. 광고 그룹 ID는 `gameConfig.services.appsInToss`(기본은 공식 테스트 ID, 완료는 `mock: true`). 결제는 아직 `unavailable`.
+- **호환성**: `PlatformEnvironment`·`PlatformContext.storageKind`에 `'appsintoss'`가 추가되었다. 이 값으로 빠짐없이 분기하는 게임 코드는 새 값을 처리한다.
+
 ### 2026-12-17 지난 점검 기록 삭제와 데모 배경음 압축
 
 - **점검 기록 삭제**: 반영이 끝난 과거 이력 `docs/template/REVIEW.md`·`VALIDATION.md`를 지움. 남은 이력은 이 변경 기록에 있다. README·DEPENDENCIES.md의 링크를 정리하고, 의존성 갱신 때 검사 결과는 PR 설명에(파생 게임은 `docs/game/`에) 남기도록 바꿈.

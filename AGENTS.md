@@ -11,7 +11,7 @@
 - 코드 위치는 [코드 지도](docs/CODE_MAP.md)에서 먼저 찾는다. 파일을 추가·이동·삭제하면 코드 지도도 함께 고친다.
 - `npm ci` 후 `npm run dev`(CrazyGames SDK local) 또는 `npm run dev:standalone`(외부 SDK 없음)을 실행한다. 외부 네트워크가 막힌 환경에서는 `dev:standalone`을 쓴다.
 - 게임 기능 작업 전에 [게임 문서](docs/game/README.md)를 읽는다. 비어 있으면 기획 내용(장르·조작·판 구조·저장 항목·배포 대상)을 먼저 채운다.
-- 배포 빌드는 대상을 명시한다: `npm run build:crazygames` 또는 `npm run build:standalone`. `npm run build`는 대상이 없으면 중단한다.
+- 배포 빌드는 대상을 명시한다: `npm run build:crazygames`, `npm run build:appsintoss` 또는 `npm run build:standalone`. `npm run build`는 대상이 없으면 중단한다. 대상별 SDK 코드는 `bootstrap.ts`의 빌드 상수 분기 안에서만 불러 다른 대상 번들에 섞이지 않게 한다([앱인토스 안내](docs/APPSINTOSS.md)).
 
 ## 규칙
 

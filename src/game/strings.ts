@@ -20,6 +20,10 @@ const ko = {
     exitFullscreen: '전체화면 나가기',
     platformUnavailable:
       '플랫폼에 연결하지 못해 기록을 저장할 수 없습니다. 새로고침해 다시 시도해 주세요.',
+    exitTitle: '게임을 종료할까요?',
+    exitMessage: '닫기 전에 기록을 저장합니다.',
+    exitConfirm: '종료',
+    exitCancel: '계속하기',
   },
   shell: {
     gameLabel:
@@ -44,6 +48,8 @@ const ko = {
       sdkLocal: '이 브라우저에 SDK 데모 기록이 저장됩니다.',
       crazygames:
         'CrazyGames에 자동으로 저장됩니다. 로그인하면 기기 간 동기화됩니다.',
+      appsintoss:
+        '이 기기의 토스 앱에 자동으로 저장됩니다. 토스 앱을 지우면 기록도 지워집니다.',
       local: '이 브라우저에 자동으로 저장됩니다.',
       sessionOnlyLabel: '저장 불가',
       sessionOnly:
@@ -109,6 +115,10 @@ const en: Strings = {
     exitFullscreen: 'Exit fullscreen',
     platformUnavailable:
       'Could not connect to the platform, so progress cannot be saved. Please reload to try again.',
+    exitTitle: 'Quit the game?',
+    exitMessage: 'Your progress is saved before closing.',
+    exitConfirm: 'Quit',
+    exitCancel: 'Keep playing',
   },
   shell: {
     gameLabel:
@@ -132,6 +142,8 @@ const en: Strings = {
       sdkLocal: 'SDK demo progress is saved in this browser.',
       crazygames:
         'Progress is saved to CrazyGames automatically and syncs across devices when you log in.',
+      appsintoss:
+        'Progress is saved in the Toss app on this device automatically. Deleting the Toss app deletes it too.',
       local: 'Progress is saved in this browser automatically.',
       sessionOnlyLabel: 'Saving unavailable',
       sessionOnly:
