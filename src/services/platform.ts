@@ -14,7 +14,16 @@ export type EntitlementResult =
   | { status: 'unavailable' | 'error' };
 
 export type AdState = 'idle' | 'requesting' | 'playing';
-export type PlatformEnvironment = 'mock' | 'disabled' | 'local' | 'crazygames';
+export type PlatformEnvironment =
+  'mock' | 'disabled' | 'local' | 'crazygames' | 'appsintoss';
+
+/** 화면 가장자리에서 비워 둘 여백(CSS px). 앱인토스처럼 호스트가 알려 주는 Safe Area. */
+export interface SafeAreaInsets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
 
 export interface PlatformAdapter {
   readonly environment: PlatformEnvironment;
@@ -30,6 +39,15 @@ export interface PlatformAdapter {
   loadingStop?(): void;
   setGameplay?(active: boolean): void;
   listenMute?(listener: (muted: boolean) => void): () => void;
+  /**
+   * 시스템 뒤로가기를 받는다(앱인토스). 등록하는 동안 호스트의 기본 동작(화면 닫기)이 막히므로,
+   * 받는 쪽이 대화창 닫기·일시정지·종료 확인을 처리하고 종료는 `exit()`로 한다. 웹 대상은 없다.
+   */
+  listenBack?(listener: () => void): () => void;
+  /** 게임 화면을 닫는다(앱인토스 미니앱 종료). 웹 대상은 없다(브라우저 탭은 게임이 닫지 않는다). */
+  exit?(): Promise<void>;
+  /** 호스트가 알려 주는 Safe Area. 현재 값을 바로 한 번 전달하고 바뀔 때마다 다시 부른다. */
+  listenSafeArea?(listener: (insets: SafeAreaInsets) => void): () => void;
   destroy?(): void;
 }
 
@@ -225,6 +243,28 @@ export class PlatformServices {
   }
   listenMute(listener: (muted: boolean) => void) {
     return this.adapter.listenMute?.(listener) ?? (() => {});
+  }
+  /** 플랫폼이 시스템 뒤로가기를 넘겨주는지(앱인토스). 이때는 게임이 종료 확인까지 맡는다. */
+  get handlesBack() {
+    return !this.destroyed && !!this.adapter.listenBack;
+  }
+  listenBack(listener: () => void) {
+    if (this.destroyed) return () => {};
+    return this.adapter.listenBack?.(listener) ?? (() => {});
+  }
+  /** 게임이 스스로 화면을 닫을 수 있는지(앱인토스). 웹 대상은 false. */
+  get canExit() {
+    return !this.destroyed && !!this.adapter.exit;
+  }
+  /** 화면을 닫는다. 닫을 수 없는 환경이면 false. 저장은 호출자(`App.exit()`)가 먼저 마친다. */
+  async exit(): Promise<boolean> {
+    if (!this.canExit) return false;
+    await this.adapter.exit!();
+    return true;
+  }
+  listenSafeArea(listener: (insets: SafeAreaInsets) => void) {
+    if (this.destroyed) return () => {};
+    return this.adapter.listenSafeArea?.(listener) ?? (() => {});
   }
   destroy() {
     this.destroyed = true;

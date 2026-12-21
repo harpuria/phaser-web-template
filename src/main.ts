@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { App } from './app';
+import { App, storageKeys } from './app';
 import { gameConfig } from './config/game';
 import { watchUncaughtErrors } from './core/errors';
 import { BootScene } from './scenes/BootScene';
@@ -28,6 +28,7 @@ async function start() {
   const context = await createPlatform({
     ...gameConfig.services,
     development: import.meta.env.DEV,
+    storageKeys: Object.values(storageKeys),
   });
   if (disposed) {
     context.platform.destroy();

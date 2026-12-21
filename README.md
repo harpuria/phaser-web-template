@@ -57,6 +57,7 @@ npm run dev:standalone          # 외부 SDK 없이 개발
 # 빌드 및 미리보기
 npm run build:standalone        # 자체 호스팅용 dist 생성
 npm run build:crazygames        # CrazyGames 제출용 dist 생성
+npm run build:appsintoss        # 앱인토스 제출용 dist와 .ait 번들 생성
 npm run preview                 # 생성된 dist 로컬 확인
 
 # 검증 및 테스트
@@ -68,17 +69,18 @@ npm run test:e2e:standalone     # 자체 호스팅 빌드 E2E(SDK 미요청·로
 npm run test:sdk                # 공식 CDN SDK local 테스트(외부 네트워크 필요)
 ```
 
-- **배포**: `build:standalone` 또는 `build:crazygames`로 만든 `dist/` 전체를 호스팅이나 플랫폼에 올린다.
+- **배포**: `build:standalone` 또는 `build:crazygames`로 만든 `dist/` 전체를 호스팅이나 플랫폼에 올린다. 앱인토스는 `build:appsintoss`가 만든 `.ait` 파일을 콘솔에 올린다([앱인토스 안내](docs/APPSINTOSS.md)).
 - **플랫폼 지정**: 플랫폼 없이 `npm run build`를 실행하면 오배포 방지를 위해 중단된다. `.env.local`의 `VITE_PLATFORM` 설정과 정적 배포 세부 절차는 [정적 배포](docs/DEVELOPMENT.md#정적-배포)를 참고한다.
 
 ## 문서
 
-| 문서                                    | 설명                                             |
-| --------------------------------------- | ------------------------------------------------ |
-| [게임 문서](docs/game/README.md)        | 파생 게임의 기획·결정 기록(게임 작업 전 작성)    |
-| [개발 안내](docs/DEVELOPMENT.md)        | 데모 교체, 장면·asset·저장·입력, 배포, 문제 해결 |
-| [구조와 계약](docs/ARCHITECTURE.md)     | `core/`·`services/`·`app.ts` 수정 전 설계 규칙   |
-| [의존성](docs/DEPENDENCIES.md)          | 패키지 버전, 선정 이유, 라이선스                 |
-| [CrazyGames SDK](docs/CRAZYGAMES.md)    | CrazyGames 설정, 광고·저장 연동, 제출 전 확인    |
-| [적용 절차](docs/template/APPLYING.md)  | 새 프로젝트 생성 및 템플릿 업데이트 반영         |
-| [변경 기록](docs/template/CHANGELOG.md) | 템플릿 자체의 변경 이력                          |
+| 문서                                    | 설명                                                 |
+| --------------------------------------- | ---------------------------------------------------- |
+| [게임 문서](docs/game/README.md)        | 파생 게임의 기획·결정 기록(게임 작업 전 작성)        |
+| [개발 안내](docs/DEVELOPMENT.md)        | 데모 교체, 장면·asset·저장·입력, 배포, 문제 해결     |
+| [구조와 계약](docs/ARCHITECTURE.md)     | `core/`·`services/`·`app.ts` 수정 전 설계 규칙       |
+| [의존성](docs/DEPENDENCIES.md)          | 패키지 버전, 선정 이유, 라이선스                     |
+| [CrazyGames SDK](docs/CRAZYGAMES.md)    | CrazyGames 설정, 광고·저장 연동, 제출 전 확인        |
+| [앱인토스](docs/APPSINTOSS.md)          | 앱인토스 빌드, 저장·광고·뒤로가기 연동, 출시 전 확인 |
+| [적용 절차](docs/template/APPLYING.md)  | 새 프로젝트 생성 및 템플릿 업데이트 반영             |
+| [변경 기록](docs/template/CHANGELOG.md) | 템플릿 자체의 변경 이력                              |

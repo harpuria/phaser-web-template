@@ -1,6 +1,10 @@
 /* 예제 UI 스타일. 게임 카드(제목 줄 + 캔버스 + 버튼 줄)가 창 전체를 채우고 페이지 스크롤이 없다.
    CrazyGames·itch.io iframe과 단독 탭이 같은 배치를 쓴다. 파생 게임의 UI에 맞게 교체한다. */
+/* Safe Area: 앱인토스는 SystemUi가 SDK 값으로 --safe-area-*를 채우고, 웹은 env(safe-area-inset-*)를 쓴다.
+   --platform-reserve-*는 호스트가 게임 위에 그리는 버튼 자리(앱인토스 오른쪽 위 더보기·닫기)다. */
 :root {
+  --platform-reserve-top: 0px;
+  --platform-reserve-right: 0px;
   font-family:
     Inter,
     -apple-system,
@@ -93,8 +97,9 @@ button:disabled {
   display: flex;
   flex-direction: column;
   background: #101827;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0
-    env(safe-area-inset-left);
+  padding: var(--safe-area-top, env(safe-area-inset-top))
+    var(--safe-area-right, env(safe-area-inset-right)) 0
+    var(--safe-area-left, env(safe-area-inset-left));
 }
 .stage-heading {
   height: 40px;
@@ -103,7 +108,7 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 14px;
+  padding: 0 calc(14px + var(--platform-reserve-right)) 0 14px;
   font: 11px monospace;
   letter-spacing: 1px;
   border-bottom: 1px solid #263144;
@@ -137,7 +142,8 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px max(10px, env(safe-area-inset-bottom));
+  padding: 10px 14px
+    max(10px, var(--safe-area-bottom, env(safe-area-inset-bottom)));
   border-top: 1px solid #263144;
 }
 .game-toolbar p {
@@ -254,8 +260,8 @@ kbd {
 #exit-fullscreen {
   display: none;
   position: absolute;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
+  top: max(12px, var(--safe-area-top, env(safe-area-inset-top)));
+  right: max(12px, var(--safe-area-right, env(safe-area-inset-right)));
   z-index: 3;
   padding: 8px 12px;
 }
@@ -270,6 +276,13 @@ kbd {
 }
 #stage:fullscreen #exit-fullscreen {
   display: block;
+}
+
+/* 앱인토스: 토스가 오른쪽 위에 그리는 더보기·닫기(X) 버튼과 겹치지 않게 자리를 비운다.
+   버튼 크기는 공식 문서에 수치가 없어 넉넉히 잡은 값이다. 실기기에서 확인해 조정한다. */
+:root[data-platform='appsintoss'] {
+  --platform-reserve-top: 48px;
+  --platform-reserve-right: 96px;
 }
 
 /* 설정 창 */
@@ -356,6 +369,12 @@ fieldset {
   font-size: 12px;
   color: #8a9ab0;
 }
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
 hr {
   border: 0;
   border-top: 1px solid #303c4f;
@@ -367,7 +386,7 @@ hr {
 @media (orientation: landscape) and (max-height: 500px) {
   .stage-card {
     flex-direction: row;
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: var(--safe-area-bottom, env(safe-area-inset-bottom));
   }
   .stage-heading {
     display: none;
@@ -375,7 +394,7 @@ hr {
   .game-toolbar {
     flex-direction: column;
     justify-content: center;
-    padding: 10px;
+    padding: calc(10px + var(--platform-reserve-top)) 10px 10px;
     border-top: 0;
     border-left: 1px solid #263144;
   }

@@ -13,6 +13,13 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    // 빌드 확인용 Node 스크립트
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: { process: 'readonly', console: 'readonly' },
+    },
+  },
+  {
     files: ['src/core/**/*.ts', 'src/services/**/*.ts'],
     rules: {
       'no-restricted-imports': [

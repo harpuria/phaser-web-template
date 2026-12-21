@@ -2,6 +2,11 @@ export interface StoragePort {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem(key: string): void;
+  /**
+   * 비동기 저장소(앱인토스)만: 받은 쓰기가 실제로 기록될 때까지 기다린다. 모두 기록했으면 true.
+   * 동기 저장소는 없다(`setItem`이 끝나면 기록된 것).
+   */
+  whenWritten?(): Promise<boolean>;
 }
 
 export interface Schema<T> {

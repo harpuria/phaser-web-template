@@ -10,11 +10,13 @@
     "dev": "vite --host 0.0.0.0",
     "dev:standalone": "vite --host 0.0.0.0 --mode standalone",
     "dev:crazygames": "vite --host 0.0.0.0 --mode crazygames",
+    "dev:appsintoss": "vite --host 0.0.0.0 --mode appsintoss",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
     "build:standalone": "npm run typecheck && vite build --mode standalone",
     "build:crazygames": "npm run typecheck && vite build --mode crazygames",
-    "build:verify": "vite build --mode crazygames --outDir test-results/builds/check/crazygames && vite build --mode standalone --outDir test-results/builds/check/standalone",
+    "build:appsintoss": "npm run typecheck && vite build --mode appsintoss && ait build",
+    "build:verify": "vite build --mode crazygames --outDir test-results/builds/check/crazygames && vite build --mode appsintoss --outDir test-results/builds/check/appsintoss && vite build --mode standalone --outDir test-results/builds/check/standalone && node scripts/verify-platform-builds.mjs test-results/builds/check",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -27,6 +29,7 @@
     "check": "npm run lint && npm run format:check && npm run test && npm run typecheck && npm run build:verify"
   },
   "dependencies": {
+    "@apps-in-toss/web-framework": "3.13.0",
     "phaser": "4.2.1"
   },
   "devDependencies": {

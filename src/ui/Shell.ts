@@ -261,9 +261,11 @@ export class Shell {
         ? 'SDK LOCAL SAVE'
         : app.storageKind === 'crazygames'
           ? 'CRAZYGAMES SAVE'
-          : app.storageKind === 'local' && !sessionOnly
-            ? 'LOCAL SAVE'
-            : 'SAVE UNAVAILABLE',
+          : app.storageKind === 'appsintoss'
+            ? 'TOSS SAVE'
+            : app.storageKind === 'local' && !sessionOnly
+              ? 'LOCAL SAVE'
+              : 'SAVE UNAVAILABLE',
     );
     const canRetry = app.save.canRetry || app.settings.canRetry;
     this.element('retry-save').hidden = !canRetry;
@@ -286,7 +288,9 @@ export class Shell {
         ? t.storage.sdkLocal
         : app.storageKind === 'crazygames'
           ? t.storage.crazygames
-          : t.storage.local,
+          : app.storageKind === 'appsintoss'
+            ? t.storage.appsintoss
+            : t.storage.local,
       retrying: t.storage.retrying,
       protected: t.storage.protectedMode(app.save.status, app.settings.status),
     }[storageState];
@@ -304,9 +308,11 @@ export class Shell {
     this.element('home').hidden = mode === 'menu';
     this.element('play').hidden = mode === 'playing';
     this.element('play').textContent = mode === 'result' ? t.replay : t.play;
+    // 앱인토스는 호스트가 이미 전체 화면으로 띄우므로 웹 전체화면 버튼을 두지 않는다.
     this.element('fullscreen').hidden = !(
       app.ready &&
       app.game &&
+      gameConfig.platform !== 'appsintoss' &&
       fullscreenAvailable(app.game)
     );
     // 서비스 버튼은 쓸 수 있는 환경에서만 보인다(광고 없는 Basic Launch, 결제 미연결 등에서는 숨김).

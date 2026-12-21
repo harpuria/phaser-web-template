@@ -30,6 +30,7 @@ git clone --depth 1 https://github.com/harpuria/phaser-web-template my-game && r
 ### 버전별 업그레이드 참고
 
 - **CrazyGames 연동 추가 시**: `App` 생성 전에 `createPlatform()` 완료를 기다린다. 이미 입점한 게임의 로컬 데이터는 별도 SDK Data 이관이 필요하다.
+- **앱인토스 대상 추가 시**: `src/services/appsintoss*`, `src/core/backNavigation.ts`, `apps-in-toss.config.ts`, `scripts/verify-platform-builds.mjs`를 가져오고 `bootstrap.ts`·`platform.ts`·`app.ts`(`storageKeys`, `exit()`)·`main.ts`·`system.ts`·`config/platform.ts`·`config/game.ts`(`services.appsInToss`)·`style.css`(`--safe-area-*`, `--platform-reserve-*`)·`strings.ts`(종료 확인·토스 저장 문구)·`package.json` 스크립트와 의존성을 맞춘다. 게임이 저장 키를 더 쓰면 `storageKeys`에 넣는다. 자세한 내용은 [앱인토스 안내](../APPSINTOSS.md).
 - **플랫폼별 빌드 추가 시**: `src/config/platform.ts`, Vite 플랫폼 검증·`define`, npm 스크립트를 함께 반영하고 `gameConfig`의 `platform`·SDK 설정을 연결한다. 오류 감시는 `app.fail(message)`로 넘긴다.
 - **0.4.0 반영 시**:
   - `src/ui/system.ts`를 추가해 게임 UI에서 `render()`를 호출하고 조작 버튼에 `data-game-control`을 붙인다.

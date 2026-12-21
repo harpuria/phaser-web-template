@@ -246,19 +246,19 @@ this.add.text(x, y, this.app.text.game.menuTitle, style);
 
 ## 검증
 
-| 명령                             | 내용                                                                |
-| -------------------------------- | ------------------------------------------------------------------- |
-| `npm run check`                  | 린트, 포맷, 단위 테스트, 타입 검사, CrazyGames·standalone 빌드 확인 |
-| `npm run test:e2e`               | 개발 서버 기준 Chromium·Firefox·WebKit 및 Pixel 7 Chromium E2E      |
-| `E2E_PREVIEW=1 npm run test:e2e` | CrazyGames 배포 빌드 기준 E2E (`dist/` 보존)                        |
-| `npm run test:e2e:standalone`    | 자체 호스팅용 배포 빌드에서 SDK 미요청·로컬 저장·복원 테스트        |
-| `npm run test:sdk`               | 공식 CDN SDK local의 초기화·음소거·광고·저장 복원 테스트            |
+| 명령                             | 내용                                                                  |
+| -------------------------------- | --------------------------------------------------------------------- |
+| `npm run check`                  | 린트, 포맷, 단위 테스트, 타입 검사, 세 대상 빌드와 SDK 코드 분리 확인 |
+| `npm run test:e2e`               | 개발 서버 기준 Chromium·Firefox·WebKit 및 Pixel 7 Chromium E2E        |
+| `E2E_PREVIEW=1 npm run test:e2e` | CrazyGames 배포 빌드 기준 E2E (`dist/` 보존)                          |
+| `npm run test:e2e:standalone`    | 자체 호스팅용 배포 빌드에서 SDK 미요청·로컬 저장·복원 테스트          |
+| `npm run test:sdk`               | 공식 CDN SDK local의 초기화·음소거·광고·저장 복원 테스트              |
 
 **테스트 실행 구조**:
 
 - **빌드·포트 분리**: 테스트 빌드는 `dist/` 대신 `test-results/builds/`에 생성하며 기존 서버를 재사용하지 않는다(포트: 개발 E2E `4273`, 배포 E2E `4274`, standalone `4175`, 공식 SDK `4176`).
 - **결과 및 워커**: 결과는 `test-results/` 하위(`e2e/dev/`, `e2e/preview/`, `standalone/`, `sdk/`)에 저장한다. CPU·GPU 경합을 줄이기 위해 기본 worker는 1개다.
-- **CI**: `check`, 개발·배포 E2E, `standalone` 테스트를 자동 실행하며 실패 시 trace·스크린샷을 보관한다. 공식 CDN 테스트는 `workflow_dispatch`의 `sdk_smoke`로 수동 실행한다([SDK 안내](CRAZYGAMES.md#검증-범위와-공식-문서)).
+- **CI**: `check`, 개발·배포 E2E, `standalone` 테스트, 앱인토스 `.ait` 빌드를 자동 실행하며 실패 시 trace·스크린샷을 보관한다. 공식 CDN 테스트는 `workflow_dispatch`의 `sdk_smoke`로 수동 실행한다([SDK 안내](CRAZYGAMES.md#검증-범위와-공식-문서)).
 - **테스트 파일**: `contract`(저장 보호·asset 실패·오류 정지·전체화면), `crazygames`(SDK 경계), `embed`(iframe·단독 탭 배치), `responsive`(화면 크기별 배치), `demo`(예제 흐름·광고·언어)로 나뉘며 요소는 `ui.ts` ID로 찾는다.
 - **브라우저 한계**: 공통 흐름은 Chromium·Firefox·WebKit에서 돌리고, CDP 터치(`tests/e2e/touch.ts`)는 Pixel 7 전용이다. WebKit·모바일 에뮬레이션은 실제 Safari·실기기 검증을 대체하지 못한다.
 
@@ -293,6 +293,7 @@ npm run preview          # 배포 전 dist 로컬 확인
 
 - `dist/` 전체(음원 포함)를 정적 서버에 올린다. `base: './'` 설정으로 하위 경로(`/my-game/`)와 itch.io(zip)에도 그대로 배포되며, iframe 안에서도 같은 전체 화면 배치로 열린다.
 - CrazyGames 제출은 [CrazyGames 안내](CRAZYGAMES.md)를 따른다(기본 Basic Launch, Full Launch 승인 후 광고 활성화).
+- 앱인토스 제출은 `npm run build:appsintoss`가 만든 `.ait` 파일을 쓴다([앱인토스 안내](APPSINTOSS.md)).
 - `.env.local`의 `VITE_PLATFORM`으로 기본 대상을 정할 수 있다. 잘못된 값이거나 전용 명령의 `--mode`와 충돌하면 빌드가 중단되며, [Vite mode 규칙](https://vite.dev/guide/env-and-mode)상 `preview` 시점에 대상이 바뀌지는 않는다.
 - 클라이언트 라우터가 없어 SPA rewrite 설정은 불필요하다. `index.html`을 파일로 직접 열지 말고 HTTP 서버로 연다.
 - 해시가 붙은 JS·CSS는 장기 캐시해도 된다. `index.html`과 고정 이름 음원은 업데이트 시 캐시를 갱신한다.
@@ -310,5 +311,5 @@ npm run preview          # 배포 전 dist 로컬 확인
 | 게임패드가 인식되지 않음                | 연결 후 버튼을 한 번 눌러야 브라우저가 게임패드를 인식한다                              |
 | 배포 환경에서 광고·결제가 `unavailable` | CrazyGames Basic Launch, 광고 차단·빈 광고, 미지원 결제 확인([SDK 안내](CRAZYGAMES.md)) |
 | `npm run dev`에서 "저장 불가" 표시      | 외부 네트워크 차단으로 SDK 로드 실패. `npm run dev:standalone`으로 실행                 |
-| `npm run build`가 중단됨                | 배포 대상 명령(`build:crazygames` 또는 `build:standalone`) 사용                         |
+| `npm run build`가 중단됨                | 배포 대상 명령(`build:crazygames`·`build:appsintoss`·`build:standalone`) 사용           |
 | 문구가 예상과 다른 언어로 표시됨        | 브라우저 언어를 자동 감지한다. `gameConfig.locale`로 특정 언어에 고정 가능              |

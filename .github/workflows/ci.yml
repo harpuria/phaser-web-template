@@ -15,20 +15,25 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  # package.json engines의 최소 Node 버전과 이전 LTS(24)에서 lint·단위 검사·빌드를 확인한다.
+  # package.json engines의 최소 Node 버전과 이전 LTS(24)에서 lint·단위 검사·세 대상 빌드를 확인한다.
   older-node:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        node: [22.13.0, 24]
+        include:
+          # 앱인토스 빌드 도구의 의존성(@apps-in-toss/ait-format)이 Node 24 이상을 요구해 22에서는 engine 검사를 끈다.
+          - node: 22.13.0
+            install: npm ci
+          - node: 24
+            install: npm ci --engine-strict
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      - run: npm ci --engine-strict
+      - run: ${{ matrix.install }}
       - run: npm run check
   check:
     runs-on: ubuntu-latest
@@ -40,6 +45,8 @@ jobs:
           cache: npm
       - run: npm ci --engine-strict
       - run: npm run check
+      # 앱인토스 제출 번들(.ait)까지 만든다(dist/와 .ait는 커밋하지 않는다).
+      - run: npm run build:appsintoss
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
       - run: E2E_PREVIEW=1 npm run test:e2e

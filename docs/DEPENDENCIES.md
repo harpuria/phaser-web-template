@@ -1,28 +1,38 @@
 # 의존성과 출처
 
-확인일: npm 의존성 2026-11-04(`@types/node`·ESLint·typescript-eslint 2026-12-02, Vite·Vitest·Prettier·Playwright 2026-12-06), CI action 2026-10-07, CrazyGames SDK 2026-10-21(광고 오류 코드 2026-12-16). 전이 의존성은 `package-lock.json` 기준이다.
+확인일: npm 의존성 2026-11-04(`@types/node`·ESLint·typescript-eslint 2026-12-02, Vite·Vitest·Prettier·Playwright 2026-12-06, 앱인토스 SDK 2026-12-21), CI action 2026-10-07, CrazyGames SDK 2026-10-21(광고 오류 코드 2026-12-16). 전이 의존성은 `package-lock.json` 기준이다.
 
-| 구성                 | 고정 버전            | 라이선스                   | 역할                  |
-| -------------------- | -------------------- | -------------------------- | --------------------- |
-| Phaser               | 4.2.1                | MIT                        | 게임 런타임           |
-| TypeScript           | 6.0.3                | Apache-2.0                 | 정적 타입 검사        |
-| Vite                 | 8.4.0                | MIT                        | 개발 서버·번들        |
-| Vitest               | 5.1.2                | MIT                        | 단위 테스트           |
-| ESLint / @eslint/js  | 10.16.0 / 10.0.1     | MIT                        | 린트                  |
-| typescript-eslint    | 8.74.0               | MIT                        | TypeScript 린트       |
-| Prettier             | 3.10.1               | MIT                        | 포맷                  |
-| @playwright/test     | 1.65.1               | Apache-2.0                 | 브라우저 E2E 테스트   |
-| @types/node          | 26.6.11              | MIT                        | 도구 설정의 Node 타입 |
-| CrazyGames HTML5 SDK | v3 공식 CDN endpoint | CrazyGames Developer Terms | 플랫폼·광고·Data 저장 |
+| 구성                        | 고정 버전            | 라이선스                   | 역할                                 |
+| --------------------------- | -------------------- | -------------------------- | ------------------------------------ |
+| Phaser                      | 4.2.1                | MIT                        | 게임 런타임                          |
+| TypeScript                  | 6.0.3                | Apache-2.0                 | 정적 타입 검사                       |
+| Vite                        | 8.4.0                | MIT                        | 개발 서버·번들                       |
+| Vitest                      | 5.1.2                | MIT                        | 단위 테스트                          |
+| ESLint / @eslint/js         | 10.16.0 / 10.0.1     | MIT                        | 린트                                 |
+| typescript-eslint           | 8.74.0               | MIT                        | TypeScript 린트                      |
+| Prettier                    | 3.10.1               | MIT                        | 포맷                                 |
+| @playwright/test            | 1.65.1               | Apache-2.0                 | 브라우저 E2E 테스트                  |
+| @types/node                 | 26.6.11              | MIT                        | 도구 설정의 Node 타입                |
+| CrazyGames HTML5 SDK        | v3 공식 CDN endpoint | CrazyGames Developer Terms | 플랫폼·광고·Data 저장                |
+| @apps-in-toss/web-framework | 3.13.0               | Apache-2.0                 | 앱인토스 WebView SDK·`ait` 빌드 도구 |
 
 ### 런타임·SDK·실행 환경
 
-- **npm 의존성**: 런타임 의존성은 Phaser 하나뿐이며 나머지는 `devDependencies`다.
+- **npm 의존성**: 런타임 의존성은 Phaser와 앱인토스 SDK다. 앱인토스 SDK는 앱인토스 빌드에서만 번들에 들어간다(다른 대상은 `build:verify`가 확인). 나머지는 `devDependencies`다.
 - **CrazyGames SDK**: 외부 스크립트(`https://sdk.crazygames.com/crazygames-sdk-v3.js`)로 로드하므로 npm·lockfile 변경은 없다. 공급자가 직접 갱신하는 v3 endpoint이므로 버전이 바뀌면 Preview에서 재검증한다.
 - **광고 오류 코드 확인(2026-12-16)**: [Video ads 공식 문서](https://docs.crazygames.com/sdk/video-ads/)의 `adError` 코드는 `adsDisabled`·`unfilled`·`adblock`·`adCooldown`·`other`다. `adsDisabled`가 예전 `adsDisabledBasicLaunch`를 대체했으므로 Adapter는 두 이름을 모두 `unavailable`로 처리한다.
 - **SDK 확인 기록(2026-10-21)**: v3 endpoint 유지와 실행 버전 **3.8.0**을 확인했다([SDK 공식 문서](https://docs.crazygames.com/sdk/intro/), [Developer Terms](https://files.crazygames.com/documents/developer_terms_20250818.pdf)).
   - 당시 식별값(버전 고정·무결성 강제 아님): `Last-Modified` `2026-10-12T07:32:41Z`, SHA-256 `d4c44671cafbb694a0fd054078303242681bdf1b5908d6fb9f766d1de3f25911`
 - **Node.js와 CI**: 지원 범위는 `^22.13.0 || ^24.0.0 || >=26.0.0`, 권장 버전은 `.nvmrc`의 26(Active LTS)이다. CI는 `.nvmrc`(26)에서 `check`와 세 엔진 E2E를, Node 22.13.0과 24에서 `npm ci --engine-strict` 후 `npm run check`를 실행하며 `actions/checkout`·`setup-node`·`upload-artifact` 모두 v7을 사용한다.
+
+## 2026-12-21 추가 — 앱인토스 SDK 3.13.0
+
+- 앱인토스 빌드 대상을 위해 `@apps-in-toss/web-framework` **3.13.0**(npm `latest`, 2026-12-11)을 `dependencies`에 정확한 버전으로 추가했다. [SDK 3.x 마이그레이션 문서](https://developers-apps-in-toss.toss.im/documentation/integration/sdk-3.x)가 WebView는 3.x를 쓰라고 안내한다.
+- 코드는 3.13.0 타입 정의의 이름을 쓴다(`Ads.loadFullScreenAd`·`Ads.showFullScreenAd`·`Storage`·`SafeArea`·`Screen.close`·`graniteEvent`·`User.getAnonymousKey`·`Environment.environment`). 문서에 남은 예전 이름(`loadFullScreenAd`·`closeView`·`SafeAreaInsets`)은 3.x에서 사용 중단 표시가 붙었다. SDK는 import만으로는 부수효과가 없고, 토스 WebView 밖에서 호출하면 예외를 던지며, 브리지 호출에 timeout이 없어 템플릿이 timeout을 둔다.
+- 전이 의존성은 lockfile 기준 134개가 늘었다. 대부분 빌드 도구 `@apps-in-toss/cli`(jscodeshift·Babel 등)에서 오며 번들에는 들어가지 않는다. 번들에 들어가는 것은 SDK 본체와 `@webview-bridge/web`·`valibot`·`semver`다(앱인토스 번들의 SDK 청크 약 65KB, gzip 20KB).
+- `@apps-in-toss/ait-format` 1.0.0의 engines가 `node >=24`다. 템플릿 지원 범위(`^22.13.0`)보다 좁아 Node 22에서 `npm ci --engine-strict`가 실패하므로 CI의 Node 22.13.0 job은 engine 검사 없이 설치한다(24·26은 그대로 `--engine-strict`). 이 환경의 Node 22.24에서는 `ait build`까지 동작했지만 앱인토스 번들은 권장 Node(26)에서 만든다.
+- `protobufjs`(전이 의존성)에 설치 스크립트가 있다. npm 11은 허용 목록에 없다고 경고만 하고 실행하지 않으며, 템플릿 빌드에는 필요하지 않았다.
+- lockfile은 npm 11.21.3으로 갱신했고 전체 `npm audit`은 0건이다. 문제가 생기면 이 의존성을 빼고 `appsintoss` 대상만 쓰지 않으면 된다(다른 대상은 SDK를 import하지 않는다).
 
 ## 2026-12-06 갱신 — Dependabot dev-tools 그룹(#11)
 

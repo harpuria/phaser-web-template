@@ -8,10 +8,12 @@ CrazyGames HTML5 SDK v3를 기본으로 초기화한다(`src/config/game.ts`의 
 | 배포 대상   | 개발 서버                | 배포 빌드                  |
 | ----------- | ------------------------ | -------------------------- |
 | CrazyGames  | `npm run dev:crazygames` | `npm run build:crazygames` |
+| 앱인토스    | `npm run dev:appsintoss` | `npm run build:appsintoss` |
 | 자체 호스팅 | `npm run dev:standalone` | `npm run build:standalone` |
 
 - `npm run dev`는 CrazyGames가 기본이며, `npm run build`는 배포 대상을 지정하지 않으면 중단된다.
-- `.env.local`이나 환경 변수 `VITE_PLATFORM=standalone` / `crazygames`로 기본값을 바꿀 수 있다. 전용 명령의 `--mode`와 충돌하거나 잘못된 값이 있으면 중단된다(예: `VITE_PLATFORM=standalone`이 남아 있으면 CrazyGames 빌드 불가).
+- 앱인토스는 [앱인토스 안내](APPSINTOSS.md)를 따른다. CrazyGames 빌드에는 토스 SDK가 들어가지 않는다.
+- `.env.local`이나 환경 변수 `VITE_PLATFORM=standalone` / `crazygames` / `appsintoss`로 기본값을 바꿀 수 있다. 전용 명령의 `--mode`와 충돌하거나 잘못된 값이 있으면 중단된다(예: `VITE_PLATFORM=standalone`이 남아 있으면 CrazyGames 빌드 불가).
 - 선택 결과는 `gameConfig.platform`과 `services.crazyGames.enabled`에 반영된다. 자체 호스팅 빌드는 SDK 장애와 무관하게 브라우저 로컬 저장소를 쓴다.
 
 ## 환경별 동작

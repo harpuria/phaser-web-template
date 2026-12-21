@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Store, type StoragePort } from '../../src/core/store';
 import { PauseState } from '../../src/core/pause';
 import { progressSchema } from '../../src/game/save';
-import { createPlatform } from '../../src/services/bootstrap';
+import { createCrazyGamesPlatform } from '../../src/services/bootstrap';
 import { CrazyGamesAdapter } from '../../src/services/crazygames';
 import type {
   AdCallbacks,
@@ -66,7 +66,7 @@ describe('CrazyGames initialization and storage', () => {
       JSON.stringify({ version: 1, data: { best: 19, rounds: 7 } }),
     );
     let ready!: (sdk: CrazyGamesSdk) => void;
-    const pending = createPlatform(
+    const pending = createCrazyGamesPlatform(
       options,
       () =>
         new Promise((resolve) => {
@@ -91,7 +91,7 @@ describe('CrazyGames initialization and storage', () => {
     };
     vi.stubGlobal('window', { localStorage: storage });
     const { sdk } = fakeSdk('disabled');
-    const context = await createPlatform(options, async () => sdk);
+    const context = await createCrazyGamesPlatform(options, async () => sdk);
     expect(context.storage).toBe(storage);
     expect(context.storageKind).toBe('local');
     expect(await context.platform.rewarded()).toEqual({
@@ -101,7 +101,7 @@ describe('CrazyGames initialization and storage', () => {
   });
   it('protects progress and does not switch to local/mock when initialization fails', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const context = await createPlatform(
+    const context = await createCrazyGamesPlatform(
       { ...options, development: true },
       async () => {
         throw new Error('offline');

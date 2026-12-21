@@ -61,6 +61,7 @@
 - 정상 읽기(빈 저장 포함) 후 쓰기만 실패하면 `canRetry`가 `true`다. 다음 `flush()`나 "저장 다시 시도" 버튼으로 최신 메모리 값을 재시도해 `ready`로 복구한다(초기 읽기 실패·손상·미래 버전·저장소 미제공은 재시도 불가).
 - 원본 삭제는 사용자가 확인한 `reset()`뿐이다. 게임 진행·설정·구매 기록(`:save`, `:settings`, `:purchases`)은 별도 키라 서로 영향을 주지 않는다.
 - 저장소 구현체는 생성 시 주입한다(CrazyGames `local`/실환경은 SDK Data, `disabled`/비활성화는 `localStorage`, SDK 초기화 실패는 쓰기 불가). Data 실패 후 `localStorage`로 전환하지 않는다.
+- 비동기 저장소(앱인토스 `Storage`)는 `AppsInTossStorage`가 시작 전에 `storageKeys`(`src/app.ts`)를 모두 읽어 동기 `StoragePort`로 맞춘다. 쓰기는 직렬 큐로 보내며 `flush()` 성공은 요청 수락을 뜻한다. 뒤에서 실패한 쓰기는 다시 보내고, 다음 쓰기에서 한 번 실패로 알린다. 미리 읽지 않은 키는 `unavailable`이다. `whenWritten()`은 화면을 닫기 전에 기록 완료를 기다릴 때 쓴다.
 - `localStorage`는 origin·브라우저별로 분리되므로 새 게임은 `storagePrefix`를 바꿔 충돌을 피한다.
 - 여러 탭에서 동시에 열면 마지막에 저장한 내용이 덮어쓴다. 암호화·서버 동기화가 없으므로 실제 화폐·권한 원본으로 쓰지 않는다.
 
@@ -78,17 +79,20 @@
 
 `SystemUi`(`src/ui/system.ts`)는 데모 Shell과 분리된 공통 계약이다. HTML UI를 교체해도 생성 후 `render()`를 호출해야 한다.
 
-- 캔버스 컨테이너에 일시정지·회전·오류 안내(새로고침 포함)와 전체화면 나가기 버튼을 붙인다.
+- 캔버스 컨테이너에 일시정지·회전·오류 안내(새로고침 포함), 전체화면 나가기 버튼, 종료 확인 창(`#exit-dialog`)을 붙인다.
+- 플랫폼이 뒤로가기를 넘겨주면 대화창 닫기 → 일시정지 → 종료 확인 순으로 처리한다. 대화창은 `<dialog>`여야 뒤로가기로 닫힌다.
+- `<html>`에 `data-platform`(배포 대상)과 플랫폼 Safe Area 변수(`--safe-area-*`)를 둔다. CSS는 변수가 없으면 `env(safe-area-inset-*)`를 쓴다.
 - `[data-game-control]` 요소는 준비 전·광고 요청 중·오류 상태에서 비활성화한다.
 - 오류 상태에서는 `[data-recovery]` 외 모든 버튼·입력을 막고 캔버스를 `inert`로 바꾸며 열린 `<dialog>`를 닫는다.
 - UI는 자체 표시를 갱신한 뒤 `render()`를 호출하고, 추가 비활성화 조건은 그 뒤에 `disabled ||= ...`로만 덧붙인다.
 
 ## 서비스
 
-- **Adapter와 Gate**: `PlatformAdapter`는 광고·구매·보유 조회(`entitlements`)·분석·플레이 이벤트 교체 지점(`CrazyGamesAdapter`, `MockAdapter`, `UnavailableAdapter`)이다. `PlatformServices`가 기능 스위치·capability·Mock 동의·동시 요청 제어와 오류 변환을 맡는다(실제 CrazyGames 호출에는 Mock 동의 불필요).
-- **완료 결과**: 형식은 `{ status: 'completed', mock: boolean }`다. 실제 CrazyGames 광고만 `mock: false`, `local` SDK·Mock은 `true`다. 보상 규칙은 `src/game/`에서 처리한다.
+- **Adapter와 Gate**: `PlatformAdapter`는 광고·구매·보유 조회(`entitlements`)·분석·플레이 이벤트 교체 지점(`CrazyGamesAdapter`, `AppsInTossAdapter`, `MockAdapter`, `UnavailableAdapter`)이다. `PlatformServices`가 기능 스위치·capability·Mock 동의·동시 요청 제어와 오류 변환을 맡는다(실제 CrazyGames 호출에는 Mock 동의 불필요).
+- **완료 결과**: 형식은 `{ status: 'completed', mock: boolean }`다. 실제 CrazyGames·앱인토스 광고만 `mock: false`, CrazyGames `local` SDK·앱인토스 테스트 광고 그룹·Mock은 `true`다. 보상 규칙은 `src/game/`에서 처리한다.
 - **플레이·광고 수명**: `app.setGameplay()`는 조작 상태·의도적 일시정지·광고 중단을 합쳐 SDK 이벤트를 보낸다(탭 숨김 제외). 광고는 요청부터 UI·게임을 멈추고 시작 콜백부터 음소거하며 종료·실패 시 `service`만 해제한다. Adapter는 timeout·중복/늦은 콜백·`destroy` 취소를 처리한다.
-- **배포 대상과 제한**: Basic Launch는 광고 capability를 끈다(`local` 데모 제외). 미지원 결제·분석은 `unavailable`/`false`다. `standalone`은 SDK를 요청하지 않고 브라우저 저장소를 쓰며, 배포 빌드에서 플랫폼 미지정이나 `--mode`·`VITE_PLATFORM` 충돌 시 중단된다([CrazyGames 안내](CRAZYGAMES.md)).
+- **배포 대상과 제한**: 대상은 `crazygames`·`appsintoss`·`standalone`이다. `bootstrap.ts`가 빌드 상수 `import.meta.env.VITE_PLATFORM`으로 분기해 다른 대상의 SDK 코드는 번들에서 빠진다(`build:verify`가 확인). Basic Launch는 광고 capability를 끈다(`local` 데모 제외). 미지원 결제·분석은 `unavailable`/`false`다. `standalone`은 SDK를 요청하지 않고 브라우저 저장소를 쓰며, 배포 빌드에서 플랫폼 미지정이나 `--mode`·`VITE_PLATFORM` 충돌 시 중단된다([CrazyGames 안내](CRAZYGAMES.md), [앱인토스 안내](APPSINTOSS.md)).
+- **호스트 기능(선택)**: `listenBack`·`exit`·`listenSafeArea`는 호스트가 뒤로가기·화면 닫기·Safe Area를 주는 대상(앱인토스)만 구현한다. 웹 대상은 없으며 `PlatformServices.handlesBack`·`canExit`이 false다. `SystemUi`가 뒤로가기를 `core/backNavigation.ts` 순서로 처리하고, `App.exit()`가 저장 후 화면을 닫는다.
 
 ### 실제 Adapter 도입 절차
 
