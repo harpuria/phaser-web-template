@@ -1,4 +1,4 @@
-# CrazyGames SDK
+# CrazyGames 안내
 
 CrazyGames HTML5 SDK v3를 기본으로 초기화한다(`src/config/game.ts`의 `services.crazyGames`).
 게임 코드는 SDK를 직접 호출하지 않고 `app.platform`을 거친다.
@@ -84,7 +84,7 @@ if (result.status === 'completed' && !result.mock) {
 2. `purchase(product)`: 토큰으로 Xsolla REST API의 결제 토큰 발급(`POST .../payment/item/{item_sku}`)과 결제창을 연결하고, 결제 완료가 확인될 때만 `{ status: 'completed', mock: false }`를 돌려준다. 취소·실패·timeout은 각각 `cancelled`·`error`다. 주문 상태 `done`은 `trackOrder`로 보고한다(`new`·`canceled`는 권장).
 3. `entitlements()`: Xsolla Inventory(`GET https://store.xsolla.com/api/v2/project/{projectId}/user/inventory/items`, Bearer 토큰)로 보유 상품 SKU 목록을 돌려준다. 문서가 권하는 구매 확인 방법이다.
 4. 로그인·준비 상태에 따라 `capabilities.billing`을 켠다(게스트·미승인 게임은 false). 결제창 중 일시정지·음소거, 중복 구매·pending·환불 정책을 정하고 테스트한다([실제 Adapter 도입 절차](ARCHITECTURE.md#실제-adapter-도입-절차)).
-5. `gameConfig.services.removeAdsProduct`를 Xsolla에 등록한 SKU로 바꾼다. 결제 SDK·버전·검증 결과를 [의존성](DEPENDENCIES.md)에 기록한다.
+5. `gameConfig.services.removeAdsProduct`를 Xsolla에 등록한 SKU로 바꾼다. 결제 SDK·버전·검증 결과를 [의존성과 라이선스](DEPENDENCIES.md)에 기록한다.
 
 연결 전까지 게임은 광고 제거 버튼을 보이지 않거나 `buy()` 결과 `unavailable`을 안내한다. 템플릿 Shell은 결제를 쓸 수 있을 때(Mock 포함)만 광고 제거 버튼을 설정 창에 보이고, 광고를 쓸 수 없으면 보상형 광고 버튼을 숨긴다.
 

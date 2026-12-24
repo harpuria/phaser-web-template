@@ -99,7 +99,7 @@
 1. 별도 파일에서 외부 SDK를 감싸고 `bootstrap.ts`에 선택 경로와 준비 상태별 capability를 추가한다.
 2. 광고 완료 콜백과 구매 서버 검증·중복 처리·pending·복원 정책을 정한다.
 3. 취소·실패·동의 철회·timeout·중복 콜백을 테스트한다(끝나지 않을 수 있는 Promise에는 timeout과 요청 ID 필수).
-4. SDK 버전·약관·검증 결과를 [의존성](DEPENDENCIES.md)에 기록한다.
+4. SDK 버전·약관·검증 결과를 [의존성과 라이선스](DEPENDENCIES.md)에 기록한다.
 
 ### 광고 제거
 

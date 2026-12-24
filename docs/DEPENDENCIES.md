@@ -1,4 +1,4 @@
-# 의존성과 출처
+# 의존성과 라이선스
 
 확인일: npm 의존성 2026-11-04(`@types/node`·ESLint·typescript-eslint 2026-12-02, Vite·Vitest·Prettier·Playwright 2026-12-06, 앱인토스 SDK 2026-12-21), CI action 2026-10-07, CrazyGames SDK 2026-10-21(광고 오류 코드 2026-12-16). 전이 의존성은 `package-lock.json` 기준이다.
 

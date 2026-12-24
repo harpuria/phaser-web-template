@@ -1,8 +1,10 @@
-# 새 게임에 적용하기
+# 템플릿 적용 절차
 
-템플릿 버전: 0.5.0 · 저장소: https://github.com/harpuria/phaser-web-template
+이 템플릿으로 새 게임을 시작하거나, 이후 템플릿 버전을 올릴 때 따르는 절차다. 버전별 변경은 [변경 기록](CHANGELOG.md)을 참고한다.
 
-## 새 프로젝트 만들기
+템플릿 저장소: <https://github.com/harpuria/phaser-web-template> (버전 0.5.0)
+
+## 새 게임 시작하기
 
 아래 중 하나로 git 이력 없이 템플릿 파일만 가져온다.
 
@@ -21,7 +23,7 @@ git clone --depth 1 https://github.com/harpuria/phaser-web-template my-game && r
 
 기존 프로젝트에 병합할 때는 파일을 덮어쓰지 말고 필요한 `core/`·`services/` 모듈만 가져온다.
 
-## 템플릿 업데이트 가져오기
+## 템플릿 버전 업데이트
 
 1. 기록해 둔 commit과 최신 템플릿의 diff에서 `core/`, `services/`, `scenes/`, 관련 테스트만 검토한다.
 2. 게임의 `config/`, `game/`(schema·규칙), UI는 유지한다.

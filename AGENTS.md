@@ -15,9 +15,9 @@
 
 ## 규칙
 
-- 공통 API/수명/저장/서비스를 수정할 때 [구조 계약](docs/ARCHITECTURE.md)을 먼저 읽는다.
-- 새 게임에 복사하거나 템플릿을 업데이트할 때 [적용 절차](docs/template/APPLYING.md)를 따른다.
-- 의존성을 변경할 때 정확한 버전과 lockfile을 갱신하고 [의존성 기록](docs/DEPENDENCIES.md)에 근거를 남긴다. lockfile은 `.nvmrc`의 Node(Node 26, npm 11)로 갱신한다.
+- 공통 API/수명/저장/서비스를 수정할 때 [구조와 계약](docs/ARCHITECTURE.md)을 먼저 읽는다.
+- 새 게임에 복사하거나 템플릿을 업데이트할 때 [템플릿 적용 절차](docs/template/APPLYING.md)를 따른다.
+- 의존성을 변경할 때 정확한 버전과 lockfile을 갱신하고 [의존성과 라이선스](docs/DEPENDENCIES.md)에 근거를 남긴다. lockfile은 `.nvmrc`의 Node(Node 26, npm 11)로 갱신한다.
 - 저장 schema 변경에는 이전 fixture migration 검사를 추가한다. 읽기 실패 후 원본을 자동으로 덮어쓰지 않는다.
 - 실제 광고·결제 SDK는 Adapter로 감싼다. production에서 Mock 성공을 실제 거래/보상으로 사용하지 않는다.
 - '광고 제거'는 `app.removeAds`(`buy()`·`restore()`·`owned`)로만 다룬다. 보유 중이면 강제 광고(`midgame`)가 막히고 보상형 광고는 유지된다. CrazyGames 결제는 아직 연결되지 않았다([CrazyGames 안내](docs/CRAZYGAMES.md#광고-제거-결제)). 공식 문서에 없는 SDK API를 만들어 쓰지 않는다.

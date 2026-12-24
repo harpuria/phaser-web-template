@@ -1,4 +1,4 @@
-# 앱인토스
+# 앱인토스 안내
 
 토스 앱 안의 게임 미니앱(WebView)으로 내보내는 배포 대상이다. 게임 코드는 SDK를 직접 부르지 않고 `app.platform`을 거치므로, 같은 게임을 `--mode appsintoss`로 빌드만 바꾸면 된다.
 SDK는 `@apps-in-toss/web-framework` 3.x(npm 의존성)이며 API 이름은 3.13.0 타입 정의 기준이다. 공식 문서: [WebView 튜토리얼](https://developers-apps-in-toss.toss.im/ai-vibe-coding/en/tutorials/webview), [SDK 3.x 마이그레이션](https://developers-apps-in-toss.toss.im/documentation/integration/sdk-3.x), [게임 출시 체크리스트](https://developers-apps-in-toss.toss.im/landing-page/landing-page-en/checklist/app-game).
