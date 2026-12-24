@@ -1,6 +1,6 @@
 # 코드 지도
 
-어떤 파일을 고쳐야 하는지 찾을 때 먼저 읽는 목록이다. 각 부분의 규칙과 계약은 [구조와 계약](ARCHITECTURE.md), 사용법은 [개발 안내](DEVELOPMENT.md)에 있다.
+어떤 파일을 고쳐야 하는지 찾을 때 먼저 읽는 목록이다. 각 부분의 규칙과 계약은 [구조와 계약](ARCHITECTURE.md), 기능별 사용법은 [자주 하는 작업](HOWTO.md), 데모 교체·검증·배포는 [개발 안내](DEVELOPMENT.md)에 있다.
 파일을 추가·이동·삭제하면 이 목록도 같은 변경에서 고친다.
 
 ## 게임을 만들 때 고치는 곳
@@ -18,7 +18,7 @@ src/ui/Shell.ts           예제 HTML 버튼 줄·설정 창·보상형 광고·
 src/style.css             HTML UI 스타일
 public/assets/demo/       데모 asset(새 게임에서 지움)
 index.html                페이지 제목·설명·theme-color, `#app` 루트
-docs/game/README.md       게임 개요와 템플릿 출처 기록
+docs/game/README.md       게임 개요, 템플릿 출처, 검증·출시 기록
 ```
 
 ## 공통 기반(게임 간 재사용, 보통 고치지 않음)
@@ -58,7 +58,8 @@ playwright*.config.ts     E2E 설정(개발·배포 4273/4274, standalone 4175, 
 vite.config.ts            배포 대상(--mode)·define, 빌드 설정
 apps-in-toss.config.ts    앱인토스 앱 이름·권한·웹 번들 폴더(ait build가 읽음)
 scripts/verify-platform-builds.mjs  세 대상 빌드에 다른 대상 SDK 코드가 없는지 확인(build:verify)
+scripts/check-docs.mjs    문서 상대 링크와 README 버전 표기 검사(docs:check)
 eslint.config.js          core/services → game import 차단 규칙
 .github/workflows/ci.yml  CI(check, 세 엔진 E2E, 배포 E2E, standalone, 수동 SDK)
-docs/template/            템플릿 적용 절차(APPLYING), 변경·검증·점검 이력
+docs/template/            템플릿 적용 절차(APPLYING), 변경 기록
 ```

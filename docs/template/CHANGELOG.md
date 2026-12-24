@@ -2,6 +2,15 @@
 
 ## 다음 버전(미배포)
 
+### 2026-12-24 문서 구성 통일
+
+- **문서**: README를 세 템플릿(PC·모바일·웹) 공통 구성(실행 → 둘러보기 → 내 게임 → 빌드·배포 → 검증 → 문제 해결 → BOM → 문서 안내)으로 맞추고 문서 제목·문체·링크 이름을 통일했다.
+- `docs/game/README.md`: 검증·출시 기록 표를 추가했다. 게임 기획·템플릿 출처·결정·검증 기록을 한곳에 둔다.
+- `AGENTS.md`: 세 템플릿의 절 순서를 맞췄다(경계, 게임 작업 순서, 완료 기준, 프로젝트 정보 추가).
+- `docs/HOWTO.md`: `DEVELOPMENT.md`의 장면·입력·저장·오디오·문구·asset·수치 절을 옮겼다.
+- 출시 점검표를 공통 점검, 플랫폼별 점검, 기록할 것으로 나눠 체크리스트로 정리했다.
+- `scripts/check-docs.mjs`(`npm run docs:check`)를 추가하고 `npm run check`에 넣었다.
+
 ### 2026-12-21 앱인토스 빌드 대상 추가
 
 - **세 번째 배포 대상**: `appsintoss`(`npm run dev:appsintoss`, `npm run build:appsintoss` = `vite build --mode appsintoss && ait build`). `apps-in-toss.config.ts`(SDK 3.x 형식), 의존성 `@apps-in-toss/web-framework` 3.13.0, `*.ait`를 `.gitignore`에 추가. 사용법은 `docs/APPSINTOSS.md`.
@@ -18,7 +27,7 @@
 
 ## 0.5.0 — 2026-12-16
 
-0.4.0 이후 변경을 함께 배포합니다. 아래 날짜별 항목이 모두 0.5.0에 포함됩니다. 호환성이 깨지는 변경(`pixelArt` 기본값, `PlatformAdapter.entitlements()` 필수, `roundMs()` 인자, `gameConfig.layout` 삭제)은 [적용 절차](APPLYING.md#버전별-업그레이드-참고)를 따른다.
+0.4.0 이후 변경을 함께 배포한다. 아래 날짜별 항목이 모두 0.5.0에 포함된다. 호환성이 깨지는 변경(`pixelArt` 기본값, `PlatformAdapter.entitlements()` 필수, `roundMs()` 인자, `gameConfig.layout` 삭제)은 [적용 절차](APPLYING.md#버전별-업그레이드-참고)를 따른다.
 
 ### 2026-12-16 코드·문서 검토 반영
 
@@ -51,7 +60,7 @@
 
 ## 0.4.0 — 2026-11-04
 
-0.3.0 이후의 CrazyGames SDK 통합(2026-10-07~29 작업)과 2026-11-04 점검 반영을 함께 배포합니다. 아래 날짜별 항목이 모두 0.4.0에 포함됩니다.
+0.3.0 이후의 CrazyGames SDK 통합(2026-10-07~29 작업)과 2026-11-04 점검 반영을 함께 배포한다. 아래 날짜별 항목이 모두 0.4.0에 포함된다.
 
 ### 2026-11-04 점검 반영
 

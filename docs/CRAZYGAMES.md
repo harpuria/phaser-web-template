@@ -1,4 +1,4 @@
-# CrazyGames SDK
+# CrazyGames 안내
 
 CrazyGames HTML5 SDK v3를 기본으로 초기화한다(`src/config/game.ts`의 `services.crazyGames`).
 게임 코드는 SDK를 직접 호출하지 않고 `app.platform`을 거친다.
@@ -84,7 +84,7 @@ if (result.status === 'completed' && !result.mock) {
 2. `purchase(product)`: 토큰으로 Xsolla REST API의 결제 토큰 발급(`POST .../payment/item/{item_sku}`)과 결제창을 연결하고, 결제 완료가 확인될 때만 `{ status: 'completed', mock: false }`를 돌려준다. 취소·실패·timeout은 각각 `cancelled`·`error`다. 주문 상태 `done`은 `trackOrder`로 보고한다(`new`·`canceled`는 권장).
 3. `entitlements()`: Xsolla Inventory(`GET https://store.xsolla.com/api/v2/project/{projectId}/user/inventory/items`, Bearer 토큰)로 보유 상품 SKU 목록을 돌려준다. 문서가 권하는 구매 확인 방법이다.
 4. 로그인·준비 상태에 따라 `capabilities.billing`을 켠다(게스트·미승인 게임은 false). 결제창 중 일시정지·음소거, 중복 구매·pending·환불 정책을 정하고 테스트한다([실제 Adapter 도입 절차](ARCHITECTURE.md#실제-adapter-도입-절차)).
-5. `gameConfig.services.removeAdsProduct`를 Xsolla에 등록한 SKU로 바꾼다. 결제 SDK·버전·검증 결과를 [의존성](DEPENDENCIES.md)에 기록한다.
+5. `gameConfig.services.removeAdsProduct`를 Xsolla에 등록한 SKU로 바꾼다. 결제 SDK·버전·검증 결과를 [의존성과 라이선스](DEPENDENCIES.md)에 기록한다.
 
 연결 전까지 게임은 광고 제거 버튼을 보이지 않거나 `buy()` 결과 `unavailable`을 안내한다. 템플릿 Shell은 결제를 쓸 수 있을 때(Mock 포함)만 광고 제거 버튼을 설정 창에 보이고, 광고를 쓸 수 없으면 보상형 광고 버튼을 숨긴다.
 
@@ -97,12 +97,22 @@ Data 읽기 실패·손상·미래 버전은 원본을 덮어쓰지 않고 `loca
 2. `dist/` 전체를 zip으로 압축한다(루트에 `index.html`, Vite `base: './'`로 상대 경로 사용).
 3. [Developer Portal](https://developer.crazygames.com/)에 게임을 등록하고 zip을 업로드한다.
 4. **Progress Save에서 `Yes, using the Data Module from the CrazyGames SDK`를 선택한다.** 끄면 Data API 오류로 저장 보호 상태가 된다.
-5. Preview에서 gameplay 이벤트, 계정별 저장 복원, SDK 음소거, 광고 실패 후 재개, iframe 전체 채움과 무스크롤 여부를 확인한다. Full Launch 후에는 광고 설정을 켜고 다시 확인한다.
-6. 태블릿·휴대폰에서 두 번 탭·길게 누르기로 돋보기나 텍스트 선택·메뉴가 뜨지 않는지 확인한다(`src/style.css`의 body `user-select: none`, CrazyGames 모바일 요건).
+5. Preview에서 아래 [출시 점검표](#출시-점검표)를 확인한다.
 
 - Data 저장 한도는 게임 전체 1MB다. `Store.flush()` 성공은 SDK가 쓰기 요청을 수락했다는 뜻이며 서버 동기화 완료를 보장하지는 않는다.
 - 로그인 사용자는 클라우드 동기화, 게스트는 SDK 로컬 저장소를 쓴다. Data 사용 게임은 로그인 시 플랫폼이 게임을 재로드한다.
 - 이미 입점한 게임에 적용할 때는 기존 로컬 키를 SDK Data로 옮기는 이관 절차를 별도로 설계해야 한다(자동 병합 없음).
+
+## 출시 점검표
+
+공통 점검과 기록할 것은 [개발 안내의 출시 점검표](DEVELOPMENT.md#출시-점검표)를 따른다. CrazyGames에서는 아래를 추가로 확인한다.
+
+- [ ] Progress Save에서 SDK Data 사용을 선택했다.
+- [ ] Preview에서 gameplay 이벤트, 계정별 저장 복원, SDK 음소거, 광고 실패 후 재개를 확인했다.
+- [ ] iframe 전체를 채우고 스크롤이 생기지 않는다.
+- [ ] 태블릿·휴대폰에서 두 번 탭·길게 누르기로 돋보기나 텍스트 선택·메뉴가 뜨지 않는다(`src/style.css`의 body `user-select: none`, CrazyGames 모바일 요건).
+- [ ] Full Launch 승인 후 광고 설정을 켜고 위 항목을 다시 확인했다.
+- [ ] 다른 플랫폼으로 보내는 링크·문구가 없다.
 
 ## 검증 범위와 공식 문서
 

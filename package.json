@@ -26,7 +26,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run lint && npm run format:check && npm run test && npm run typecheck && npm run build:verify"
+    "docs:check": "node scripts/check-docs.mjs",
+    "check": "npm run lint && npm run format:check && npm run docs:check && npm run test && npm run typecheck && npm run build:verify"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "3.13.0",
