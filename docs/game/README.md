@@ -6,18 +6,19 @@ GDD·시스템 표·MVP 범위 등 별도 문서가 있다면 이 폴더에 두�
 
 ## 출처
 
-| 항목          | 값                                              |
-| ------------- | ----------------------------------------------- |
-| 템플릿 저장소 | https://github.com/harpuria/phaser-web-template |
-| 템플릿 버전   | (예: 0.5.0)                                     |
-| 가져온 commit | (commit hash)                                   |
-| 적용 날짜     | (YYYY-MM-DD)                                    |
+| 항목                    | 값                                              |
+| ----------------------- | ----------------------------------------------- |
+| 템플릿 저장소           | https://github.com/harpuria/phaser-web-template |
+| 템플릿 버전·태그        | (예: 0.5.0, 태그가 없으면 "태그 없음")          |
+| 가져온 commit           | (commit hash)                                   |
+| 적용 날짜               | (YYYY-MM-DD)                                    |
+| 수정·제외한 템플릿 파일 | (없으면 "없음")                                 |
 
 ## 게임 개요
 
 - 한 줄 소개:
 - 장르와 플레이 감각(참고 작품):
-- 배포 대상: CrazyGames / 자체 호스팅 / 기타 (`npm run build:crazygames`, `npm run build:standalone`)
+- 배포 대상: CrazyGames / 앱인토스 / 자체 호스팅·itch.io (`npm run build:crazygames`, `build:appsintoss`, `build:standalone`)
 - 화면 방향과 안전 영역: (예: 가로 960×540, `gameConfig.orientation`)
 - 지원 언어: (예: en, ko — `src/game/strings.ts`, `gameConfig.locale`)
 
@@ -58,6 +59,12 @@ GDD·시스템 표·MVP 범위 등 별도 문서가 있다면 이 폴더에 두�
 | 날짜 | 결정 | 이유 |
 | ---- | ---- | ---- |
 |      |      |      |
+
+## 검증·출시 기록
+
+| 날짜 | 게임 버전·commit | 환경(기기·OS·브라우저) | 확인한 것 | 남은 것 |
+| ---- | ---------------- | ---------------------- | --------- | ------- |
+|      |                  |                        |           |         |
 
 ## 관련 문서
 

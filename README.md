@@ -66,7 +66,7 @@ npm run dev
 4. [교체 체크리스트](docs/DEVELOPMENT.md#데모를-내-게임으로-바꾸기)를 따라 데모의 장면·asset·문구·저장 항목을 교체한다.
 5. `npm run dev`로 실행을 확인하고 `npm run check`를 통과시킨 뒤 게임을 제작한다.
 
-게임 규칙은 `src/game/`, 게임 수치는 `data/tuning.csv`에 둔다. 장면·입력·저장·오디오를 추가하는 방법은 [개발 안내](docs/DEVELOPMENT.md)에 정리되어 있다.
+게임 규칙은 `src/game/`, 게임 수치는 `data/tuning.csv`에 둔다. 장면·입력·저장·오디오를 추가하는 방법은 [자주 하는 작업](docs/HOWTO.md)에 정리되어 있다.
 
 ## 4. 빌드와 배포
 
@@ -85,7 +85,7 @@ npm run dev
 코드나 설정을 바꾼 뒤 저장소 루트에서 실행한다. 검사 범위와 실기기 확인 항목은 [검증](docs/DEVELOPMENT.md#검증)에 있다.
 
 ```bash
-npm run check                   # 린트·포맷·단위 테스트·타입 검사·대상별 빌드 확인
+npm run check                   # 린트·포맷·문서 링크·단위 테스트·타입 검사·대상별 빌드 확인
 npx playwright install chromium firefox webkit # E2E 첫 실행 전 1회 설치
 npm run test:e2e                # Chromium·Firefox·WebKit·모바일 Chromium E2E
 E2E_PREVIEW=1 npm run test:e2e  # CrazyGames 배포 빌드 E2E
@@ -123,10 +123,11 @@ TypeScript·Vite·테스트 도구 등 개발 의존성의 버전과 선정 이�
 
 **개발 안내**
 
-| 문서                             | 내용                                             |
-| -------------------------------- | ------------------------------------------------ |
-| [개발 안내](docs/DEVELOPMENT.md) | 데모 교체, 장면·asset·저장·입력, 배포, 문제 해결 |
-| [게임 문서](docs/game/README.md) | 파생 게임의 기획·결정 기록(게임 작업 전 작성)    |
+| 문서                             | 내용                                                    |
+| -------------------------------- | ------------------------------------------------------- |
+| [개발 안내](docs/DEVELOPMENT.md) | 데모 교체, 화면 구성, 검증, 배포, 문제 해결             |
+| [자주 하는 작업](docs/HOWTO.md)  | 장면, 입력, 저장, 사운드, 번역, asset, 게임 수치        |
+| [게임 문서](docs/game/README.md) | 파생 게임의 기획·출처·결정·검증 기록(게임 작업 전 작성) |
 
 **플랫폼·배포**
 

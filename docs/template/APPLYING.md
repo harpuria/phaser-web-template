@@ -17,7 +17,7 @@ git clone --depth 1 https://github.com/harpuria/phaser-web-template my-game && r
 초기 설정 순서:
 
 1. `npm ci` 후 `npm run dev`로 데모 실행을 확인한다(오프라인 환경은 `npm run dev:standalone`).
-2. [게임 문서](../game/README.md)에 게임 개요와 출처(저장소 URL·버전·commit hash·적용 날짜)를 적는다.
+2. [게임 문서](../game/README.md)에 게임 개요를 적고, **출처** 표에 저장소 URL·버전·commit hash·적용 날짜를 기록한다.
 3. [교체 체크리스트](../DEVELOPMENT.md#데모를-내-게임으로-바꾸기)를 따라 이름·저장 키·문구·장면·asset·UI를 바꾼다. CrazyGames 입점 게임은 [SDK 안내](../CRAZYGAMES.md)의 Progress Save와 gameplay 신호 연결도 확인한다.
 4. `npm run check`와 E2E 테스트를 실행한다. 공통 검사(`contract`·`crazygames`·`embed`·`responsive`)를 그대로 쓰려면 `tests/e2e/ui.ts`의 테스트 계약(요소 ID, 시작→플레이→결과 흐름, `quickRound`로 판을 짧게 끝내기)을 새 게임이 지켜야 한다. 쓰지 않는 기능(예: 보상형 광고)의 검사는 지운다([E2E 테스트 계약](../DEVELOPMENT.md#e2e-테스트-계약)).
 
@@ -26,7 +26,7 @@ git clone --depth 1 https://github.com/harpuria/phaser-web-template my-game && r
 ## 템플릿 버전 업데이트
 
 1. 기록해 둔 commit과 최신 템플릿의 diff에서 `core/`, `services/`, `scenes/`, 관련 테스트만 검토한다.
-2. 게임의 `config/`, `game/`(schema·규칙), UI는 유지한다.
+2. 게임의 `config/`, `game/`(schema·규칙), UI, `docs/game/`은 유지한다.
 3. 저장 schema에 영향이 있으면 migration 테스트를 추가하고, [게임 문서](../game/README.md)의 템플릿 버전·commit을 갱신한다.
 
 ### 버전별 업그레이드 참고

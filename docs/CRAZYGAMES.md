@@ -97,12 +97,22 @@ Data 읽기 실패·손상·미래 버전은 원본을 덮어쓰지 않고 `loca
 2. `dist/` 전체를 zip으로 압축한다(루트에 `index.html`, Vite `base: './'`로 상대 경로 사용).
 3. [Developer Portal](https://developer.crazygames.com/)에 게임을 등록하고 zip을 업로드한다.
 4. **Progress Save에서 `Yes, using the Data Module from the CrazyGames SDK`를 선택한다.** 끄면 Data API 오류로 저장 보호 상태가 된다.
-5. Preview에서 gameplay 이벤트, 계정별 저장 복원, SDK 음소거, 광고 실패 후 재개, iframe 전체 채움과 무스크롤 여부를 확인한다. Full Launch 후에는 광고 설정을 켜고 다시 확인한다.
-6. 태블릿·휴대폰에서 두 번 탭·길게 누르기로 돋보기나 텍스트 선택·메뉴가 뜨지 않는지 확인한다(`src/style.css`의 body `user-select: none`, CrazyGames 모바일 요건).
+5. Preview에서 아래 [출시 점검표](#출시-점검표)를 확인한다.
 
 - Data 저장 한도는 게임 전체 1MB다. `Store.flush()` 성공은 SDK가 쓰기 요청을 수락했다는 뜻이며 서버 동기화 완료를 보장하지는 않는다.
 - 로그인 사용자는 클라우드 동기화, 게스트는 SDK 로컬 저장소를 쓴다. Data 사용 게임은 로그인 시 플랫폼이 게임을 재로드한다.
 - 이미 입점한 게임에 적용할 때는 기존 로컬 키를 SDK Data로 옮기는 이관 절차를 별도로 설계해야 한다(자동 병합 없음).
+
+## 출시 점검표
+
+공통 점검과 기록할 것은 [개발 안내의 출시 점검표](DEVELOPMENT.md#출시-점검표)를 따른다. CrazyGames에서는 아래를 추가로 확인한다.
+
+- [ ] Progress Save에서 SDK Data 사용을 선택했다.
+- [ ] Preview에서 gameplay 이벤트, 계정별 저장 복원, SDK 음소거, 광고 실패 후 재개를 확인했다.
+- [ ] iframe 전체를 채우고 스크롤이 생기지 않는다.
+- [ ] 태블릿·휴대폰에서 두 번 탭·길게 누르기로 돋보기나 텍스트 선택·메뉴가 뜨지 않는다(`src/style.css`의 body `user-select: none`, CrazyGames 모바일 요건).
+- [ ] Full Launch 승인 후 광고 설정을 켜고 위 항목을 다시 확인했다.
+- [ ] 다른 플랫폼으로 보내는 링크·문구가 없다.
 
 ## 검증 범위와 공식 문서
 
