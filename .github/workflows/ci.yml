@@ -17,6 +17,8 @@ concurrency:
 jobs:
   # package.json engines의 최소 Node 버전과 이전 LTS(24)에서 lint·단위 검사·세 대상 빌드를 확인한다.
   older-node:
+    # main 보호 규칙의 필수 검사 이름과 같아야 한다. 바꾸면 규칙도 함께 고친다.
+    name: older-node (${{ matrix.node }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
